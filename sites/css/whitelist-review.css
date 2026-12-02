@@ -1,0 +1,130 @@
+:root {
+    color-scheme: dark;
+    font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    --color-text: #edf4eb;
+    --color-muted: #a7b5a6;
+    --color-accent: #a5e887;
+    --color-accent-strong: #75c957;
+    --color-surface: rgba(24, 37, 31, 0.88);
+    --color-border: rgba(202, 233, 188, 0.13);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 64px 24px;
+    color: var(--color-text);
+    background:
+        radial-gradient(ellipse at 16% 16%, rgba(86, 142, 73, 0.25), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(49, 111, 88, 0.2), transparent 32%),
+        linear-gradient(145deg, #101913 0%, #17251d 52%, #101a17 100%);
+}
+
+.review-container {
+    width: min(100%, 640px);
+    margin: 0 auto;
+    display: grid;
+    gap: 20px;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.review-header h1 {
+    margin: 0;
+    color: #f0f6eb;
+    font-size: clamp(1.7rem, 5vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+}
+
+.back-link {
+    color: var(--color-text);
+    text-decoration: none;
+    padding: 0 14px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    background: rgba(24, 37, 31, 0.55);
+}
+
+#review-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#review-list li {
+    display: grid;
+    gap: 8px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.status-badge {
+    width: fit-content;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-pending {
+    color: #f0f6eb;
+    background: rgba(202, 233, 188, 0.15);
+}
+
+.status-approved {
+    color: #142211;
+    background: var(--color-accent);
+}
+
+.status-rejected {
+    color: #f6e5e5;
+    background: rgba(214, 90, 90, 0.5);
+}
+
+.review-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.review-actions button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.review-actions button:first-child {
+    color: #142211;
+    background: linear-gradient(135deg, #b1f192, var(--color-accent-strong));
+}
+
+.review-actions button:last-child {
+    color: var(--color-text);
+    background: rgba(214, 90, 90, 0.35);
+}

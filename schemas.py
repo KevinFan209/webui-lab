@@ -42,3 +42,8 @@ class TradePostCreate(BaseModel):
     offer_item: str
     want_item: str
     note: str = ""
+
+
+class WhitelistReview(BaseModel):
+    index: int
+    status: str

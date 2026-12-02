@@ -366,4 +366,56 @@ def create_trade_post(
     return {"message": "已張貼交易貼文"}
 
 
+@app.get("/api/whitelist-requests")
+def get_whitelist_requests():
+    requests_path = os.path.join("data", "whitelist_requests.json")
+    if not os.path.exists(requests_path):
+        return []
+
+    with open(requests_path, encoding="utf-8") as requests_file:
+        requests = json.load(requests_file)
+
+    return [
+        {
+            "index": index,
+            "minecraft_id": request["minecraft_id"],
+            "note": request.get("note", ""),
+            "submitted_at": request["submitted_at"],
+            "status": request.get("status", "pending"),
+        }
+        for index, request in enumerate(requests)
+    ]
+
+
+@app.post("/api/whitelist-requests/review")
+def review_whitelist_request(review: schemas.WhitelistReview):
+    if review.status not in ("approved", "rejected"):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "狀態只能是 approved 或 rejected"},
+        )
+
+    requests_path = os.path.join("data", "whitelist_requests.json")
+    if not os.path.exists(requests_path):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "找不到申請"},
+        )
+
+    with open(requests_path, encoding="utf-8") as requests_file:
+        requests = json.load(requests_file)
+
+    if review.index < 0 or review.index >= len(requests):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "找不到申請"},
+        )
+
+    requests[review.index]["status"] = review.status
+    with open(requests_path, "w", encoding="utf-8") as requests_file:
+        json.dump(requests, requests_file, ensure_ascii=False, indent=4)
+
+    return {"message": "審核結果已更新"}
+
+
 app.mount("/", StaticFiles(directory="sites", html=True), name="sites")
