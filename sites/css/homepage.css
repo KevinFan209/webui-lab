@@ -52,6 +52,19 @@ body {
     background: var(--color-surface);
 }
 
+.sidebar-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.sidebar-link:hover {
+    background: rgba(165, 232, 135, 0.12);
+}
+
 .friends-list,
 .groups-list {
     margin: 0;

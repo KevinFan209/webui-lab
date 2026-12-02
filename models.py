@@ -49,3 +49,14 @@ class GroupMember(Base):
     group_id = Column(Integer, ForeignKey("groups.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     joined_at = Column(DateTime, default=datetime.utcnow)
+
+
+class TradePost(Base):
+    __tablename__ = "trade_posts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(50), nullable=False)
+    offer_item = Column(String(100), nullable=False)
+    want_item = Column(String(100), nullable=False)
+    note = Column(String(255), default="")
+    created_at = Column(DateTime, default=datetime.utcnow)

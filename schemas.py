@@ -35,3 +35,10 @@ class GroupCreate(BaseModel):
 class GroupJoin(BaseModel):
     username: str
     group_name: str
+
+
+class TradePostCreate(BaseModel):
+    username: str
+    offer_item: str
+    want_item: str
+    note: str = ""

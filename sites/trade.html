@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="js/auth-guard.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易看板</title>
+    <link rel="stylesheet" href="css/trade.css">
+</head>
+<body>
+    <main class="trade-container">
+        <header class="trade-header">
+            <h1>玩家交易看板</h1>
+            <a href="homepage.html" class="back-link">返回首頁</a>
+        </header>
+        <form id="trade-form">
+            <input type="text" name="offer_item" placeholder="我有什麼（例如：鑽石 x5）">
+            <input type="text" name="want_item" placeholder="想換什麼（例如：鐵 x20）">
+            <input type="text" name="note" placeholder="備註（選填）">
+            <button type="submit">張貼交易</button>
+        </form>
+        <ul id="trade-list"></ul>
+    </main>
+    <script src="js/trade.js"></script>
+</body>
+</html>

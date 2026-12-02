@@ -322,4 +322,48 @@ def join_group(
     return {"message": "已加入群組"}
 
 
+@app.get("/api/trade-posts")
+def get_trade_posts(db: Session = Depends(database.get_db)):
+    posts = (
+        db.query(models.TradePost)
+        .order_by(models.TradePost.created_at.desc(), models.TradePost.id.desc())
+        .limit(100)
+        .all()
+    )
+    return [
+        {
+            "username": post.username,
+            "offer_item": post.offer_item,
+            "want_item": post.want_item,
+            "note": post.note,
+            "created_at": post.created_at.isoformat(),
+        }
+        for post in posts
+    ]
+
+
+@app.post("/api/trade-posts")
+def create_trade_post(
+    trade_post: schemas.TradePostCreate,
+    db: Session = Depends(database.get_db),
+):
+    offer_item = trade_post.offer_item.strip()
+    want_item = trade_post.want_item.strip()
+    if not offer_item or not want_item:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "提供物品與想要物品都不能是空的"},
+        )
+
+    new_post = models.TradePost(
+        username=trade_post.username,
+        offer_item=offer_item,
+        want_item=want_item,
+        note=trade_post.note.strip(),
+    )
+    db.add(new_post)
+    db.commit()
+    return {"message": "已張貼交易貼文"}
+
+
 app.mount("/", StaticFiles(directory="sites", html=True), name="sites")
