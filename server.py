@@ -3,8 +3,9 @@ import os
 import re
 from datetime import datetime, timezone
 
-from fastapi import Depends, FastAPI
-from fastapi.responses import JSONResponse
+import httpx
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from mcstatus import JavaServer
 from sqlalchemy.orm import Session
@@ -15,6 +16,8 @@ from passlib.context import CryptContext
 database.Base.metadata.create_all(bind=database.engine)
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+BLUEMAP_BASE_URL = "http://192.168.0.109:8100"
 
 app = FastAPI(
     docs_url="/api/docs",
@@ -416,6 +419,34 @@ def review_whitelist_request(review: schemas.WhitelistReview):
         json.dump(requests, requests_file, ensure_ascii=False, indent=4)
 
     return {"message": "審核結果已更新"}
+
+
+@app.get("/map")
+async def proxy_bluemap_root():
+    return RedirectResponse(url="/map/")
+
+
+@app.get("/map/{path:path}")
+async def proxy_bluemap(path: str, request: Request):
+    target_url = f"{BLUEMAP_BASE_URL}/{path}"
+    try:
+        async with httpx.AsyncClient() as client:
+            upstream_response = await client.get(
+                target_url,
+                params=request.query_params,
+                timeout=10,
+            )
+    except httpx.RequestError:
+        return JSONResponse(
+            status_code=502,
+            content={"error": "無法連線到地圖伺服器"},
+        )
+
+    return Response(
+        content=upstream_response.content,
+        status_code=upstream_response.status_code,
+        media_type=upstream_response.headers.get("content-type"),
+    )
 
 
 app.mount("/", StaticFiles(directory="sites", html=True), name="sites")

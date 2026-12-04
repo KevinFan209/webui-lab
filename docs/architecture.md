@@ -35,8 +35,15 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 4. 使用者填白名單申請表單 → `fetch POST "api/whitelist-apply"` → 後端驗證 Minecraft ID 格式 → 寫入 `data/whitelist_requests.json`（陣列，含時間戳）。
 5. 管理員（我）事後自行查看這個 JSON 檔案，決定是否核准，核准的話手動在 Mac mini 上執行 `./ops/console.sh "whitelist add <id>"`。
 
-## 為什麼不放 BlueMap 連結
-Mac mini 的 BlueMap（3D地圖，`http://192.168.0.109:8100`）目前僅限內網或 Tailscale 存取，未對外開放。公開網站的訪客（外部朋友）本來就打不開這個網址，放一個對他們來說會失敗的連結沒有意義，因此刻意不放進公開首頁。
+## BlueMap 地圖串接方式
+Mac mini 的 BlueMap（3D地圖，`http://192.168.0.109:8100`）原本僅限內網/Tailscale 存取。採用的做法是讓 `server.py` 新增
+`GET /map`、`GET /map/{path}` 兩個路由，把請求原樣轉發（reverse proxy）到 BlueMap，前端再用 `<iframe src="/map">`
+嵌入；不直接在 Mac mini 上開新的對外埠，也不用 Tailscale Funnel。
+- **為什麼可以這樣做**：BlueMap 的前端資源全部用相對路徑載入（`mapDataRoot`/`liveDataRoot` 預設值是字串
+  `"maps"`，不是絕對路徑），所以掛在 `/map` 這種子路徑底下不會有資源路徑跑掉的問題。
+- **取捨**：這個做法會讓地圖座標/建築資訊暴露給任何能打開公開網站的人，資安邊界比完全不公開弱；但換來的是沿用既有的公
+  開入口（IIS reverse proxy），之後 W14 補後端登入驗證時，這兩個 proxy 路由也可以直接掛上 `require_login`。這跟 W11-W12
+  的聊天室/交易看板/白名單審核是同一個已知、刻意延後的安全缺口，不是地圖特有的新風險。
 
 ## 部署方式
 延續 W03 已完成的架構：本機用 `uvicorn server:app --host 0.0.0.0 --port 7777` 開發測試；正式對外展示時設定 `ROOT_PATH` 環境變數，透過 IIS reverse proxy 掛到 `https://demo.wke.csie.ncnu.edu.tw/s112213070/`。
