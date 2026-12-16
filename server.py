@@ -334,6 +334,55 @@ def get_friends(
     ]
 
 
+@app.get("/api/friends/map-locations")
+async def get_friends_map_locations(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    friend_ids = [
+        friendship.friend_id
+        for friendship in db.query(models.Friendship)
+        .filter(models.Friendship.user_id == current_user.id)
+        .all()
+    ]
+    friends = db.query(models.User).filter(models.User.id.in_(friend_ids)).all()
+    friends_by_mc_name = {
+        friend.minecraft_username.lower(): friend.username
+        for friend in friends
+        if friend.minecraft_username
+    }
+    if not friends_by_mc_name:
+        return []
+
+    locations_by_mc_name = {}
+    try:
+        async with httpx.AsyncClient() as client:
+            settings_response = await client.get(f"{BLUEMAP_BASE_URL}/settings.json", timeout=5)
+            map_ids = settings_response.json().get("maps", [])
+
+            for map_id in map_ids:
+                players_response = await client.get(
+                    f"{BLUEMAP_BASE_URL}/maps/{map_id}/live/players.json", timeout=5
+                )
+                for player in players_response.json().get("players", []):
+                    if player.get("foreign"):
+                        continue
+                    name_lower = player["name"].lower()
+                    if name_lower in friends_by_mc_name:
+                        locations_by_mc_name[name_lower] = {
+                            "friend_username": friends_by_mc_name[name_lower],
+                            "minecraft_username": player["name"],
+                            "map": map_id,
+                            "x": round(player["position"]["x"]),
+                            "y": round(player["position"]["y"]),
+                            "z": round(player["position"]["z"]),
+                        }
+    except Exception:
+        return []
+
+    return list(locations_by_mc_name.values())
+
+
 @app.get("/api/groups")
 def get_groups(
     db: Session = Depends(database.get_db),

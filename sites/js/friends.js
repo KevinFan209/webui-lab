@@ -1,3 +1,16 @@
+async function loadFriendMapLocations() {
+    try {
+        const response = await fetch("/api/friends/map-locations");
+        if (!response.ok) {
+            return new Map();
+        }
+        const locations = await response.json();
+        return new Map(locations.map(function (location) { return [location.friend_username, location]; }));
+    } catch (error) {
+        return new Map();
+    }
+}
+
 async function loadFriends() {
     const friendsList = document.getElementById("friends-list");
 
@@ -7,12 +20,37 @@ async function loadFriends() {
             return;
         }
         const friends = await response.json();
+        const locationsByFriend = await loadFriendMapLocations();
 
         friendsList.innerHTML = "";
         friends.forEach(function (friend) {
             const friendItem = document.createElement("li");
-            friendItem.textContent = friend.username;
             friendItem.classList.add("clickable-list-item");
+
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = friend.username;
+            friendItem.append(nameSpan);
+
+            const location = locationsByFriend.get(friend.username);
+            if (location) {
+                const mapLink = document.createElement("button");
+                mapLink.type = "button";
+                mapLink.className = "friend-map-link";
+                mapLink.textContent = "📍 地圖";
+                mapLink.title = `在地圖上找 ${friend.username}`;
+                mapLink.addEventListener("click", function (event) {
+                    event.stopPropagation();
+                    const params = new URLSearchParams({
+                        world: location.map,
+                        x: location.x,
+                        y: location.y,
+                        z: location.z
+                    });
+                    window.location.href = `map.html?${params.toString()}`;
+                });
+                friendItem.append(mapLink);
+            }
+
             friendItem.addEventListener("click", function () {
                 openFriendChat(friend.username);
             });
