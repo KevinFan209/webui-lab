@@ -11,15 +11,15 @@
     <h1>KevinFan的minecraft server</h1>
     <form class="login-form">
         <p>Login</p><br>
-        <input type="text" name="username" placeholder="Username"><br>
-        <input type="password" name="password" placeholder="Password"><br>
+        <input type="text" name="username" placeholder="Username" required><br>
+        <input type="password" name="password" placeholder="Password" required><br>
         <button type="submit">Login</button>
     </form>
     <form class="register-form">
         <p>Register</p><br>
-        <input type="text" name="new_username" placeholder="New Username"><br>
-        <input type="email" name="new_email" placeholder="Email"><br>
-        <input type="password" name="new_password" placeholder="New Password"><br>
+        <input type="text" name="new_username" placeholder="New Username" required minlength="3" maxlength="50"><br>
+        <input type="email" name="new_email" placeholder="Email" required><br>
+        <input type="password" name="new_password" placeholder="New Password" required minlength="8"><br>
         <button type="submit">Register</button>
     </form>
 </body>

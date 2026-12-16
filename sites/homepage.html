@@ -22,14 +22,21 @@
             <div id="server-status">查詢中...</div>
             <form id="whitelist-form">
                 <p>白名單申請</p>
-                <input type="text" name="minecraft_id" placeholder="Minecraft ID"><br>
+                <input
+                    type="text"
+                    name="minecraft_id"
+                    placeholder="Minecraft ID"
+                    required
+                    pattern="[A-Za-z0-9_]{3,16}"
+                    title="3-16 個字元，只能是英數字與底線"
+                ><br>
                 <input type="text" name="note" placeholder="備註（選填）"><br>
                 <button type="submit">送出白名單申請</button>
             </form>
             <div id="chat-box">
                 <div id="chat-messages"></div>
                 <form id="chat-form">
-                    <input type="text" name="message" placeholder="輸入訊息">
+                    <input type="text" name="message" placeholder="輸入訊息" required>
                     <button type="submit">送出</button>
                 </form>
             </div>
@@ -39,7 +46,7 @@
                 <h2 class="panel-section-title">好友列表</h2>
                 <ul id="friends-list" class="friends-list"></ul>
                 <form id="add-friend-form">
-                    <input type="text" name="friend_username" placeholder="輸入使用者名稱">
+                    <input type="text" name="friend_username" placeholder="輸入使用者名稱" required>
                     <button type="submit">加好友</button>
                 </form>
             </section>
@@ -47,11 +54,11 @@
                 <h2 class="panel-section-title">群組列表</h2>
                 <ul id="groups-list" class="groups-list"></ul>
                 <form id="create-group-form">
-                    <input type="text" name="group_name" placeholder="新群組名稱">
+                    <input type="text" name="group_name" placeholder="新群組名稱" required>
                     <button type="submit">建立群組</button>
                 </form>
                 <form id="join-group-form">
-                    <input type="text" name="group_name" placeholder="輸入群組名稱">
+                    <input type="text" name="group_name" placeholder="輸入群組名稱" required>
                     <button type="submit">加入群組</button>
                 </form>
             </section>
