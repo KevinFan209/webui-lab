@@ -5,16 +5,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>白名單審核</title>
+    <link rel="stylesheet" href="css/shared.css">
     <link rel="stylesheet" href="css/whitelist-review.css">
 </head>
 <body>
-    <main class="review-container">
-        <header class="review-header">
-            <h1>白名單審核</h1>
-            <a href="homepage.html" class="back-link">返回首頁</a>
-        </header>
-        <ul id="review-list"></ul>
-    </main>
+    <header class="site-header">
+        <h1 class="site-header-title">白名單審核</h1>
+        <nav class="site-header-nav">
+            <a href="homepage.html">返回首頁</a>
+        </nav>
+        <button id="logout-btn">登出</button>
+    </header>
+    <div class="page-layout">
+        <aside class="sidebar">
+            <a href="trade.html" class="sidebar-link">交易看板</a><br>
+            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
+            <a href="map.html" class="sidebar-link">世界地圖</a>
+        </aside>
+        <main class="review-container">
+            <ul id="review-list"></ul>
+        </main>
+    </div>
+    <script src="js/logout.js"></script>
+    <script src="js/sidebar-admin.js"></script>
     <script src="js/whitelist-review.js"></script>
 </body>
 </html>

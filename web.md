@@ -353,3 +353,19 @@ _待填_
 
 **心得**
 _待填_
+
+---
+
+## 課程週次外 — 補齊 trade.html / map.html / whitelist-review.html 的 header + sidebar
+
+**完成清單**
+- 檢查發現 `trade.html`/`map.html`/`whitelist-review.html` 還是舊版的土炮 header（標題 + 單一返回連結），沒有 sidebar，跟已經改版的 `homepage.html`/`index.html`/`about.html` 格式不一致，這次補齊成一樣的 `.site-header` + `.sidebar` 結構，並且每頁都加上登出按鈕。
+
+**本週 Web 概念**：共用邏輯的抽取不只發生在 CSS，JS 也一樣。原本「登出按鈕事件」跟「非管理員隱藏白名單審核連結」這兩段邏輯寫死在 `homepage.js` 裡，只有首頁有登出功能。這次要讓 4 個登入後頁面都有一樣的 header/sidebar 行為，如果照抄貼到每個頁面的 JS 檔案，之後要修都要改 4 次、容易漏改。改成抽出 `logout.js`、`sidebar-admin.js` 兩個共用檔案，每個需要的頁面各自用 `<script>` 標籤載入，邏輯只維護一份——這跟 CSS 抽 `shared.css` 是同一個設計原則（DRY），只是換成 JS 層面。
+
+**除錯紀錄**
+- 補完共用腳本後用 `grep` 確認 `sites/js/*.js` 裡沒有任何程式還在抓舊的 `.back-link`/`.trade-header`/`.map-header`/`.review-header`（這些 class 已經被新版 header 取代），避免改了 HTML/CSS 卻漏改 JS，導致某個按鈕明明存在畫面上、JS 卻抓不到元素而完全沒反應。
+- `map.html` 刻意不跟其他頁面一樣限制主內容寬度 700px，而是讓 `.map-container` 用 `flex: 1` 撐滿剩餘空間——因為地圖本來就該盡量大張，跟文字內容頁「版面太寬反而不好讀」的考量方向相反，格式一致不代表每個細節都要照搬。
+
+**心得**
+_待填_

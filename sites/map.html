@@ -5,13 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>世界地圖</title>
+    <link rel="stylesheet" href="css/shared.css">
     <link rel="stylesheet" href="css/map.css">
 </head>
 <body>
-    <header class="map-header">
-        <h1>世界地圖</h1>
-        <a href="homepage.html" class="back-link">返回首頁</a>
+    <header class="site-header">
+        <h1 class="site-header-title">世界地圖</h1>
+        <nav class="site-header-nav">
+            <a href="homepage.html">返回首頁</a>
+        </nav>
+        <button id="logout-btn">登出</button>
     </header>
-    <iframe id="map-frame" src="/map/" title="BlueMap 世界地圖"></iframe>
+    <div class="page-layout">
+        <aside class="sidebar">
+            <a href="trade.html" class="sidebar-link">交易看板</a><br>
+            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
+            <a href="map.html" class="sidebar-link">世界地圖</a>
+        </aside>
+        <main class="map-container">
+            <iframe id="map-frame" src="/map/" title="BlueMap 世界地圖"></iframe>
+        </main>
+    </div>
+    <script src="js/logout.js"></script>
+    <script src="js/sidebar-admin.js"></script>
 </body>
 </html>
