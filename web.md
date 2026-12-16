@@ -226,7 +226,7 @@ _待填_
 **完成清單**
 - [x] 決定並實作 session/cookie（或 JWT）保存登入狀態的具體做法，設定 `httponly`/`secure`/`samesite`，並說明為什麼選這個而不是另一個
 - [x] 把 W11 的 `/api/chat` POST、W12 的 `/api/trade-posts` POST、白名單審核頁 掛上真正的後端登入驗證（例如 `require_login` 的 dependency），取代目前只靠前端 `sessionStorage` 擋的暫時做法——範圍比原計畫更大：`/api/status`、`/api/whitelist-apply`、`/api/chat`（GET+POST）、`/api/friends`（GET+POST）、`/api/groups`（GET/create/join）、`/api/trade-posts`（GET+POST）、`/api/whitelist-requests`（GET+review）、`/map` 全部都掛上了
-- [ ] 把 `server.py` 依功能拆成多個 router 模組（auth / status / whitelist / chat / trade），`database.py`/`models.py` 的資料庫 schema 定稿
+- [ ] （已決定跳過，見下方說明）把 `server.py` 依功能拆成多個 router 模組（auth / status / whitelist / chat / trade），`database.py`/`models.py` 的資料庫 schema 定稿——schema 本身已經定稿（這週新增 `UserSession` 之後沒有再變動的計畫），只有「拆成多檔案」這個純結構整理的部分決定跳過
 - [x] 評估「管理員登入」要做到什麼程度：沿用 W12 白名單審核頁當時就做過的決定——不做獨立管理員角色，任何登入的玩家都能用審核頁（因為是小型、邀請制的私人伺服器社群，不是公開營運，信任模型本來就是「登入的人都是認識的朋友」）。**不**串接 Mac mini 既有 `panel/` 的 auth。
 - [x] 完整走一次「註冊 → 登入 → 查詢伺服器狀態 → 申請白名單 → 聊天 → 交易看板 → 看地圖 → 審核白名單 → 登出」流程，確認未登入時各功能真的被後端擋下來（不是只擋畫面）——用 `curl` 帶/不帶 cookie 分別測過每一條路由，詳見 `lesson_file/changeLog.md` Step 4
 - [ ] （時間允許再做，已決定跳過）Discord webhook 通知：伺服器上下線、白名單核准時發通知
@@ -242,6 +242,8 @@ _待填_
 
 **心得**
 _待填_
+
+**跳過項目的說明**：`server.py` 拆成多檔案 router 是純粹的程式碼結構整理，不影響任何功能是否能動、也不影響資安——跟這學期一直以來的排序原則（2026-11-18 那次「優化類項目集中挪到最後幾週，先求功能完整」的決定）一致，時間緊迫下決定跳過，優先把 W15 的文件收尾跟部署驗證做完。如果最後還有餘裕會回來做；沒有做到也不影響任何已完成功能的正確性。
 
 ---
 
