@@ -9,10 +9,11 @@ class User(Base):
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(String(20), default="player") 
+    role = Column(String(20), default="player")
     created_at = Column(DateTime, default=datetime.utcnow)
     is_online = Column(Integer, default=0)
     last_active = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    minecraft_username = Column(String(16), nullable=True)
 
 
 class ChatMessage(Base):

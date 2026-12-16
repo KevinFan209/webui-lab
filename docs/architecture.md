@@ -41,8 +41,9 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 | `/api/register` | POST | - | 註冊 |
 | `/api/login` | POST | - | 登入，成功會發 session cookie |
 | `/api/logout` | POST | - | 登出，刪除資料庫裡的 session 並清 cookie |
-| `/api/me` | GET | ✅ | 回傳目前登入使用者的 username/role（前端用來判斷要不要顯示管理員功能） |
-| `/api/status` | GET | ✅ | 查 Minecraft 伺服器狀態 |
+| `/api/me` | GET | ✅ | 回傳目前登入使用者的 username/role/minecraft_username（前端用來判斷要不要顯示管理員功能、預填綁定表單） |
+| `/api/me/minecraft-username` | PUT | ✅ | 設定/更新自己綁定的 Minecraft 遊戲內名稱 |
+| `/api/status` | GET | ✅ | 查 Minecraft 伺服器狀態，連同線上玩家名單（名稱+UUID，來自 `players.sample`）一起回傳 |
 | `/api/whitelist-apply` | POST | ✅ | 送出白名單申請（一般玩家就能用） |
 | `/api/whitelist-requests` | GET | ✅（限管理員） | 列出待審申請（供審核頁用） |
 | `/api/whitelist-requests/review` | POST | ✅（限管理員） | 核准/拒絕申請 |

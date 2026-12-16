@@ -193,9 +193,79 @@
     font-size: 0.92rem;
 }
 
-#server-status {
+#server-status-text {
+    margin: 0 0 14px;
     color: var(--color-muted);
     font-size: 1.05rem;
+}
+
+#online-players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.online-player {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-muted);
+    background: rgba(9, 17, 12, 0.48);
+    font-size: 0.85rem;
+}
+
+.online-player-friend {
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    background: rgba(165, 232, 135, 0.12);
+}
+
+.online-player-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+}
+
+#minecraft-username-form {
+    display: flex;
+    gap: 8px;
+}
+
+#minecraft-username-form input {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid rgba(202, 233, 188, 0.15);
+    border-radius: 9px;
+    outline: none;
+    color: var(--color-text);
+    background: rgba(9, 17, 12, 0.48);
+    font: inherit;
+}
+
+#minecraft-username-form input:focus {
+    border-color: var(--color-accent);
+}
+
+#minecraft-username-form input::placeholder {
+    color: #8e9d90;
+}
+
+#minecraft-username-form button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 9px;
+    color: #142211;
+    background: linear-gradient(135deg, #b1f192, var(--color-accent-strong));
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
 }
 
 #whitelist-form p {

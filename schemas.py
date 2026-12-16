@@ -39,6 +39,10 @@ class TradePostCreate(BaseModel):
     note: str = Field(default="", max_length=255)
 
 
+class MinecraftUsernameUpdate(BaseModel):
+    minecraft_username: str = Field(min_length=3, max_length=16, pattern=r"^[A-Za-z0-9_]+$")
+
+
 class WhitelistReview(BaseModel):
     index: int
     status: str

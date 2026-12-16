@@ -76,7 +76,22 @@ def require_admin(current_user: models.User = Depends(require_login)) -> models.
 
 @app.get("/api/me")
 def get_me(current_user: models.User = Depends(require_login)):
-    return {"username": current_user.username, "role": current_user.role}
+    return {
+        "username": current_user.username,
+        "role": current_user.role,
+        "minecraft_username": current_user.minecraft_username,
+    }
+
+
+@app.put("/api/me/minecraft-username")
+def set_my_minecraft_username(
+    payload: schemas.MinecraftUsernameUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    current_user.minecraft_username = payload.minecraft_username
+    db.commit()
+    return {"minecraft_username": current_user.minecraft_username}
 
 
 @app.post("/api/register")
@@ -162,12 +177,18 @@ def get_server_status(current_user: models.User = Depends(require_login)):
     try:
         server = JavaServer.lookup("schmidt-lawsuits.tun.ply.gg")
         status = server.status()
+        players = (
+            [{"username": player.name, "uuid": player.id} for player in status.players.sample]
+            if status.players.sample
+            else []
+        )
         return {
             "online": True,
             "players_online": status.players.online,
             "players_max": status.players.max,
             "motd": status.description,
             "version": status.version.name,
+            "players": players,
         }
     except Exception:
         return {"online": False}
@@ -307,7 +328,10 @@ def get_friends(
         .all()
     ]
     friends = db.query(models.User).filter(models.User.id.in_(friend_ids)).all()
-    return [{"username": friend.username} for friend in friends]
+    return [
+        {"username": friend.username, "minecraft_username": friend.minecraft_username}
+        for friend in friends
+    ]
 
 
 @app.get("/api/groups")
