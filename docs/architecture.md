@@ -17,8 +17,11 @@
 │ server.py (FastAPI)          │        │ panel/  (私人管理後台, port 8209)   │
 │  ├─ GET  /api/status ────────┼───────▶│   - 不對外公開                     │
 │  │   (mcstatus查詢)           │ SLP協定 │   - 有 RCON console/世界管理等高危 │
-│  └─ POST /api/whitelist-apply│        │     操作，這次刻意不互通            │
-│      (寫入本機 json)          │        │                                    │
+│  ├─ POST /api/whitelist-apply│        │     操作，這次刻意不互通            │
+│  │   (寫入本機 json)          │        │                                    │
+│  └─ GET  /map, /map/{path} ──┼───────▶│ BlueMap (port 8100, reverse proxy)│
+│      (httpx 轉發)             │ HTTP   │   - 僅限內網/Tailscale，不新增     │
+│                              │        │     對外埠                         │
 └─────────────────────────────┘        └──────────────────────────────────┘
         │ 部署在
         ▼
@@ -27,6 +30,28 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 
 - **公開網站**只透過 Minecraft 伺服器本身公開的 Server List Ping 協定查狀態，完全不碰私人管理後台（`panel/`，port 8209）。
 - 白名單申請走「收件 → 存成待審清單」，不會自動對 Mac mini 發送任何指令；核准仍由管理員（我）手動用既有的 `ops/console.sh "whitelist add"` 處理。
+- `/map`、`/map/{path}` 是 W12 新增的 reverse proxy，詳見下方「BlueMap 地圖串接方式」。
+
+### 完整路由總覽（W15 更新）
+
+上面的圖只畫了連到 Mac mini 的路由；下面補上這個專案目前**全部**的 API 路由（都在 `server.py`），以及是否需要登入：
+
+| 路由 | 方法 | 需要登入？ | 說明 |
+|---|---|---|---|
+| `/api/register` | POST | - | 註冊 |
+| `/api/login` | POST | - | 登入，成功會發 session cookie |
+| `/api/logout` | POST | - | 登出，刪除資料庫裡的 session 並清 cookie |
+| `/api/status` | GET | ✅ | 查 Minecraft 伺服器狀態 |
+| `/api/whitelist-apply` | POST | ✅ | 送出白名單申請 |
+| `/api/whitelist-requests` | GET | ✅ | 列出待審申請（供審核頁用） |
+| `/api/whitelist-requests/review` | POST | ✅ | 核准/拒絕申請 |
+| `/api/chat` | GET / POST | ✅ | 聊天室讀取/發言 |
+| `/api/friends`、`/api/friends/add` | GET / POST | ✅ | 好友列表/加好友 |
+| `/api/groups`、`/api/groups/create`、`/api/groups/join` | GET / POST | ✅ | 群組列表/建立/加入 |
+| `/api/trade-posts` | GET / POST | ✅ | 交易看板讀取/張貼 |
+| `/map`、`/map/{path}` | GET | ✅ | BlueMap reverse proxy |
+
+「需要登入」全部是用 `require_login` 這個 dependency 在後端真正驗證 session cookie（W14 補上），不是只靠前端畫面擋。
 
 ## 資料流
 1. 使用者開啟首頁 → `app.js` 的 `loadStatus()` 向自己的後端發 `fetch("api/status")`。
