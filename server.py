@@ -703,10 +703,10 @@ def review_whitelist_request(
     review: schemas.WhitelistReview,
     current_user: models.User = Depends(require_admin),
 ):
-    if review.status not in ("pending", "approved", "rejected"):
+    if review.status not in ("pending", "approved", "rejected", "blacklisted"):
         return JSONResponse(
             status_code=400,
-            content={"error": "狀態只能是 pending、approved 或 rejected"},
+            content={"error": "狀態只能是 pending、approved、rejected 或 blacklisted"},
         )
 
     requests_path = os.path.join("data", "whitelist_requests.json")

@@ -23,21 +23,35 @@
             <a href="map.html" class="sidebar-link">世界地圖</a>
         </aside>
         <main class="review-container">
-            <p class="review-board-hint">拖曳卡片到其他欄位即可變更審核狀態</p>
+            <div class="review-toolbar">
+                <p class="review-board-hint">拖曳卡片到其他欄位來暫存變更，按下「儲存變更」才會真正生效</p>
+                <button type="button" id="review-save-btn" disabled>儲存變更</button>
+            </div>
             <div class="review-board">
-                <section class="review-column" data-status="pending">
+                <section class="review-column review-column-pending" data-status="pending">
                     <h2 class="review-column-title">待審核</h2>
                     <ul class="review-column-list" id="review-list-pending"></ul>
                 </section>
-                <section class="review-column" data-status="approved">
+                <section class="review-column review-column-approved" data-status="approved">
                     <h2 class="review-column-title">已核准</h2>
                     <ul class="review-column-list" id="review-list-approved"></ul>
                 </section>
-                <section class="review-column" data-status="rejected">
+                <section class="review-column review-column-rejected" data-status="rejected">
                     <h2 class="review-column-title">已拒絕</h2>
                     <ul class="review-column-list" id="review-list-rejected"></ul>
                 </section>
             </div>
+
+            <section class="approved-players-section">
+                <h2 class="approved-players-title">已核准名單</h2>
+                <ul id="approved-players-list" class="approved-players-list"></ul>
+            </section>
+
+            <section class="blacklist-section">
+                <h2 class="blacklist-title">黑名單</h2>
+                <p class="blacklist-hint">只有「已核准」的玩家被手動撤銷後才會進入黑名單；在審核階段直接被拒絕的申請不會進入黑名單</p>
+                <ul id="blacklist-list" class="blacklist-list"></ul>
+            </section>
         </main>
     </div>
     <script src="js/logout.js"></script>
