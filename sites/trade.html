@@ -24,13 +24,38 @@
         </aside>
         <main class="trade-container">
             <form id="trade-form">
-                <input type="text" name="offer_item" placeholder="我有什麼（例如：鑽石 x5）" required>
-                <input type="text" name="want_item" placeholder="想換什麼（例如：鐵 x20）" required>
+                <div class="item-picker-field">
+                    <span class="item-picker-label">我有什麼</span>
+                    <button type="button" class="item-picker-trigger" data-field="offer">
+                        <img id="offer-preview-icon" class="item-picker-preview-icon" alt="" hidden>
+                        <span id="offer-preview-text">點我選擇物品</span>
+                    </button>
+                    <input type="number" id="offer-quantity" class="item-quantity-input" min="1" max="64" value="1" title="數量">
+                    <input type="hidden" name="offer_item" id="offer-item-value">
+                </div>
+                <div class="item-picker-field">
+                    <span class="item-picker-label">想換什麼</span>
+                    <button type="button" class="item-picker-trigger" data-field="want">
+                        <img id="want-preview-icon" class="item-picker-preview-icon" alt="" hidden>
+                        <span id="want-preview-text">點我選擇物品</span>
+                    </button>
+                    <input type="number" id="want-quantity" class="item-quantity-input" min="1" max="64" value="1" title="數量">
+                    <input type="hidden" name="want_item" id="want-item-value">
+                </div>
                 <input type="text" name="note" placeholder="備註（選填）">
                 <button type="submit">張貼交易</button>
             </form>
             <ul id="trade-list"></ul>
         </main>
+    </div>
+    <div id="item-picker-modal" class="item-picker-modal" hidden>
+        <div class="item-picker-panel">
+            <div class="item-picker-panel-header">
+                <p>選擇物品</p>
+                <button type="button" id="item-picker-close-btn">✕</button>
+            </div>
+            <div id="item-picker-grid" class="item-picker-grid"></div>
+        </div>
     </div>
     <script src="js/logout.js"></script>
     <script src="js/sidebar-admin.js"></script>
