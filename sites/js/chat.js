@@ -1,16 +1,21 @@
 const username = sessionStorage.getItem("username");
 
 async function loadMessages() {
-    const response = await fetch("/api/chat");
-    const messages = await response.json();
     const chatMessages = document.getElementById("chat-messages");
 
-    chatMessages.innerHTML = "";
-    messages.forEach(function (message) {
-        const messageElement = document.createElement("div");
-        messageElement.textContent = `${message.username}: ${message.message}`;
-        chatMessages.append(messageElement);
-    });
+    try {
+        const response = await fetch("/api/chat");
+        const messages = await response.json();
+
+        chatMessages.innerHTML = "";
+        messages.forEach(function (message) {
+            const messageElement = document.createElement("div");
+            messageElement.textContent = `${message.username}: ${message.message}`;
+            chatMessages.append(messageElement);
+        });
+    } catch (error) {
+        console.error("載入聊天訊息失敗", error);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {

@@ -13,6 +13,9 @@ document.addEventListener("DOMContentLoaded", function () {
             } else {
                 serverStatus.textContent = "伺服器離線";
             }
+        })
+        .catch(function (error) {
+            serverStatus.textContent = "無法取得伺服器狀態，請稍後再試";
         });
 
     whitelistForm.addEventListener("submit", async function (event) {

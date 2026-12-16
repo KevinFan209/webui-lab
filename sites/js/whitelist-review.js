@@ -1,7 +1,17 @@
 async function loadReviewRequests() {
-    const response = await fetch("/api/whitelist-requests");
-    const requests = await response.json();
     const reviewList = document.getElementById("review-list");
+    let requests;
+
+    try {
+        const response = await fetch("/api/whitelist-requests");
+        requests = await response.json();
+    } catch (error) {
+        reviewList.innerHTML = "";
+        const errorItem = document.createElement("li");
+        errorItem.textContent = "無法載入白名單申請，請重新整理頁面";
+        reviewList.append(errorItem);
+        return;
+    }
 
     reviewList.innerHTML = "";
     requests.slice().reverse().forEach(function (request) {

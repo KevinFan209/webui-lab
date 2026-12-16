@@ -1,26 +1,34 @@
 const tradeUsername = sessionStorage.getItem("username");
 
 async function loadTradePosts() {
-    const response = await fetch("/api/trade-posts");
-    const posts = await response.json();
     const tradeList = document.getElementById("trade-list");
 
-    tradeList.innerHTML = "";
-    posts.forEach(function (post) {
-        const item = document.createElement("li");
+    try {
+        const response = await fetch("/api/trade-posts");
+        const posts = await response.json();
 
-        const summary = document.createElement("div");
-        summary.textContent = `${post.username}：${post.offer_item} 換 ${post.want_item}`;
-        item.append(summary);
+        tradeList.innerHTML = "";
+        posts.forEach(function (post) {
+            const item = document.createElement("li");
 
-        if (post.note) {
-            const note = document.createElement("div");
-            note.textContent = post.note;
-            item.append(note);
-        }
+            const summary = document.createElement("div");
+            summary.textContent = `${post.username}：${post.offer_item} 換 ${post.want_item}`;
+            item.append(summary);
 
-        tradeList.append(item);
-    });
+            if (post.note) {
+                const note = document.createElement("div");
+                note.textContent = post.note;
+                item.append(note);
+            }
+
+            tradeList.append(item);
+        });
+    } catch (error) {
+        tradeList.innerHTML = "";
+        const errorItem = document.createElement("li");
+        errorItem.textContent = "無法載入交易看板，請重新整理頁面";
+        tradeList.append(errorItem);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {

@@ -1,18 +1,26 @@
 const currentUsername = sessionStorage.getItem("username");
 
 async function loadFriends() {
-    const response = await fetch(
-        `/api/friends?username=${encodeURIComponent(currentUsername)}`
-    );
-    const friends = await response.json();
     const friendsList = document.getElementById("friends-list");
 
-    friendsList.innerHTML = "";
-    friends.forEach(function (friend) {
-        const friendItem = document.createElement("li");
-        friendItem.textContent = friend.username;
-        friendsList.append(friendItem);
-    });
+    try {
+        const response = await fetch(
+            `/api/friends?username=${encodeURIComponent(currentUsername)}`
+        );
+        const friends = await response.json();
+
+        friendsList.innerHTML = "";
+        friends.forEach(function (friend) {
+            const friendItem = document.createElement("li");
+            friendItem.textContent = friend.username;
+            friendsList.append(friendItem);
+        });
+    } catch (error) {
+        friendsList.innerHTML = "";
+        const errorItem = document.createElement("li");
+        errorItem.textContent = "無法載入好友列表，請重新整理頁面";
+        friendsList.append(errorItem);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {

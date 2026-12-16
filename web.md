@@ -201,7 +201,7 @@ _待填_
 
 **完成清單**
 - [x] 前端輸入驗證：所有表單（register/login/chat/trade/whitelist/friends/groups）的必填檢查、格式檢查（例如 Minecraft ID、email 格式），不合法時在前端就先擋下來，不要只靠後端
-- [ ] 全面檢查所有 `fetch` 呼叫的錯誤處理：網路失敗、後端回 4xx/5xx 時畫面各自要顯示什麼，重新檢查目前比較簡化的 `.then()`/`try-catch` 寫法（例如 `status.js` 目前查詢狀態那段沒有處理 fetch 失敗的情境）
+- [x] 全面檢查所有 `fetch` 呼叫的錯誤處理：網路失敗、後端回 4xx/5xx 時畫面各自要顯示什麼，重新檢查目前比較簡化的 `.then()`/`try-catch` 寫法（例如 `status.js` 目前查詢狀態那段沒有處理 fetch 失敗的情境）
 - [ ] XSS 複查：確認 W11 聊天室、W12 交易看板的使用者輸入顯示都走 `textContent`，沒有漏掉任何 `innerHTML`
 - [ ] 資安檢查清單：密碼雜湊方式複查、`SECRET_KEY` 等敏感設定改用環境變數、CSRF 風險評估，不把機密寫死在程式碼或進 git
 
@@ -209,7 +209,10 @@ _待填_
 HTML5 原生表單驗證（`required`/`pattern`/`minlength`/`type="email"`）是瀏覽器在送出表單**之前**就做的檢查，不需要寫任何 JS：不符合規則時瀏覽器會自動擋下 `submit` 事件、顯示原生提示泡泡，JS 的 `submit` callback 根本不會被呼叫到。這跟後端驗證是兩層不同防線——前端驗證是為了即時回饋、減少不必要的 API 呼叫，後端驗證才是真正擋壞資料的最後一道關卡（前端驗證可以被繞過，例如直接用 `curl`/Postman 打 API）。`whitelist-form` 的 `pattern="[A-Za-z0-9_]{3,16}"` 特地跟後端 `server.py` 裡的 regex 寫成一樣的規則，讓使用者在填表單當下就能拿到跟後端一致的格式回饋。
 
 **除錯紀錄**
-_待填_
+
+| 問題 | 根因 | 如何發現 | 解法 |
+|---|---|---|---|
+| `chat.js` 的 `loadMessages()` 每 3 秒 `setInterval` 輪詢一次，但完全沒有 `try/catch`；只要有一次 fetch 失敗（網路不穩、伺服器重啟瞬間），就會丟出 unhandled promise rejection，而且會每 3 秒重複發生 | 原本的 polling 函式只假設 fetch 一定會成功，沒有把「網路失敗」當作正常情境處理 | 複查所有 `fetch` 呼叫時發現只有表單送出的 POST 有包 `try/catch`，GET/polling 類（`status.js`、`chat.js`、`friends.js`、`groups.js`、`trade.js`、`whitelist-review.js`）完全沒有 | 全部補上 `try/catch`；輪詢類（聊天室）失敗時只 `console.error`，不洗掉畫面上原本的訊息；一次性載入類（好友/群組/交易/審核列表）失敗時改成在列表裡顯示一行「無法載入...，請重新整理頁面」，不讓畫面空白又沒有任何提示 |
 
 **心得**
 _待填_

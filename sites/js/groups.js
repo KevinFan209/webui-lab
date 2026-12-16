@@ -1,18 +1,26 @@
 const groupListUsername = sessionStorage.getItem("username");
 
 async function loadGroups() {
-    const response = await fetch(
-        `/api/groups?username=${encodeURIComponent(groupListUsername)}`
-    );
-    const groups = await response.json();
     const groupsList = document.getElementById("groups-list");
 
-    groupsList.innerHTML = "";
-    groups.forEach(function (group) {
-        const groupItem = document.createElement("li");
-        groupItem.textContent = group.name;
-        groupsList.append(groupItem);
-    });
+    try {
+        const response = await fetch(
+            `/api/groups?username=${encodeURIComponent(groupListUsername)}`
+        );
+        const groups = await response.json();
+
+        groupsList.innerHTML = "";
+        groups.forEach(function (group) {
+            const groupItem = document.createElement("li");
+            groupItem.textContent = group.name;
+            groupsList.append(groupItem);
+        });
+    } catch (error) {
+        groupsList.innerHTML = "";
+        const errorItem = document.createElement("li");
+        errorItem.textContent = "無法載入群組列表，請重新整理頁面";
+        groupsList.append(errorItem);
+    }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
