@@ -10,15 +10,16 @@
 <body>
     <header class="site-header">
         <h1 class="site-header-title">關於這個網站</h1>
-        <nav class="site-header-nav">
-            <a href="index.html" id="about-back-link">← 前往登入 / 註冊</a>
-        </nav>
     </header>
     <div class="page-layout">
         <aside class="sidebar">
-            <a href="trade.html" class="sidebar-link">交易看板</a><br>
-            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
-            <a href="map.html" class="sidebar-link">世界地圖</a>
+            <div id="about-sidebar-menu">
+                <a href="trade.html" class="sidebar-link">交易看板</a><br>
+                <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
+                <a href="map.html" class="sidebar-link">世界地圖</a>
+            </div>
+            <p id="about-sidebar-hint" class="sidebar-login-hint" hidden>請登入以查看選單</p>
+            <a href="index.html" id="about-back-link" class="sidebar-link sidebar-back-link">前往登入 / 註冊</a>
         </aside>
         <main class="about-container">
             <section class="about-card">

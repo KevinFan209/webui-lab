@@ -1,3 +1,7 @@
+html {
+    font-size: 150%;
+}
+
 :root {
     color-scheme: dark;
     font-family: "Segoe UI", "Noto Sans TC", sans-serif;
@@ -34,10 +38,10 @@ body {
     position: sticky;
     top: 0;
     z-index: 10;
-    display: flex;
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+    column-gap: 24px;
     padding: 18px 32px;
     border-bottom: 1px solid var(--color-border);
     background: var(--color-surface);
@@ -45,15 +49,22 @@ body {
 }
 
 .site-header-title {
+    grid-column: 2;
     margin: 0;
     color: #f0f6eb;
     font-size: clamp(1.25rem, 2.6vw, 1.7rem);
     font-weight: 800;
     letter-spacing: -0.03em;
+    text-align: center;
 }
 
 .site-header-nav {
-    flex: 1;
+    grid-column: 1;
+}
+
+#logout-btn {
+    grid-column: 3;
+    justify-self: end;
 }
 
 .site-header-nav a {
@@ -67,19 +78,24 @@ body {
 }
 
 .page-layout {
-    display: flex;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    column-gap: 24px;
     width: 100%;
     padding: 32px;
-    align-items: flex-start;
+    align-items: start;
 }
 
 .sidebar {
-    flex: 0 0 220px;
+    grid-column: 1;
     padding: 24px;
     border: 1px solid var(--color-border);
     border-radius: 20px;
     background: var(--color-surface);
+}
+
+.page-layout > main {
+    grid-column: 2;
 }
 
 .sidebar-link {
@@ -95,25 +111,40 @@ body {
     background: rgba(165, 232, 135, 0.12);
 }
 
+.sidebar-back-link {
+    margin-top: 16px;
+    border: 1px solid var(--color-border);
+}
+
+.sidebar-login-hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
 @media (max-width: 680px) {
     .site-header {
-        flex-wrap: wrap;
+        grid-template-columns: 1fr;
+        row-gap: 10px;
         padding: 14px 20px;
     }
 
-    .site-header-nav {
-        order: 1;
-        flex: 1 1 100%;
+    .site-header-title,
+    .site-header-nav,
+    #logout-btn {
+        grid-column: 1;
+        justify-self: center;
     }
 
     .page-layout {
-        align-items: stretch;
-        flex-direction: column;
+        grid-template-columns: 1fr;
+        row-gap: 20px;
         padding: 20px;
     }
 
-    .sidebar {
-        flex: 1 1 auto;
+    .sidebar,
+    .page-layout > main {
+        grid-column: 1;
     }
 }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,33 +10,30 @@
 </head>
 <body>
     <header class="site-header">
-        <h1 class="site-header-title">KevinFan的minecraft server</h1>
+        <h1 class="site-header-title">KevinFan 的 Minecraft 伺服器</h1>
         <nav class="site-header-nav">
             <a href="about.html">關於這個網站</a>
         </nav>
     </header>
     <div class="page-layout">
         <aside class="sidebar">
-            <a href="trade.html" class="sidebar-link">交易看板</a><br>
-            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
-            <a href="map.html" class="sidebar-link">世界地圖</a>
+            <p class="sidebar-login-hint">請登入以查看選單</p>
         </aside>
         <main class="auth-container">
             <form class="login-form">
-                <p>Login</p><br>
-                <input type="text" name="username" placeholder="Username" required><br>
-                <input type="password" name="password" placeholder="Password" required><br>
-                <button type="submit">Login</button>
+                <p>登入</p><br>
+                <input type="text" name="username" placeholder="帳號" required><br>
+                <input type="password" name="password" placeholder="密碼" required><br>
+                <button type="submit">登入</button>
             </form>
             <form class="register-form">
-                <p>Register</p><br>
-                <input type="text" name="new_username" placeholder="New Username" required minlength="3" maxlength="50"><br>
-                <input type="email" name="new_email" placeholder="Email" required><br>
-                <input type="password" name="new_password" placeholder="New Password" required minlength="8"><br>
-                <button type="submit">Register</button>
+                <p>註冊</p><br>
+                <input type="text" name="new_username" placeholder="新使用者名稱" required minlength="3" maxlength="50"><br>
+                <input type="email" name="new_email" placeholder="電子郵件" required><br>
+                <input type="password" name="new_password" placeholder="新密碼" required minlength="8"><br>
+                <button type="submit">註冊</button>
             </form>
         </main>
     </div>
-    <script src="js/sidebar-admin.js"></script>
 </body>
 </html>

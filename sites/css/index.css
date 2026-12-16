@@ -4,7 +4,7 @@
     align-content: start;
     justify-items: center;
     gap: 30px;
-    flex: 0 1 700px;
+    max-width: 700px;
     width: 100%;
     margin: 0 auto;
 }
@@ -55,11 +55,11 @@
 }
 
 .login-form p::after {
-    content: "Welcome back, player.";
+    content: "歡迎回來，玩家。";
 }
 
 .register-form p::after {
-    content: "Create your place in the world.";
+    content: "在這個世界留下你的位置。";
 }
 
 .login-form br,
@@ -132,7 +132,6 @@
 @media (max-width: 680px) {
     .auth-container {
         grid-template-columns: minmax(0, 1fr);
-        flex: 1 1 auto;
         gap: 20px;
         margin: 0;
     }
