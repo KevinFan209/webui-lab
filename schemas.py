@@ -1,10 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, Field
 
 
 class UserCreate(BaseModel):
-    username: str
-    email: str
-    password: str
+    username: str = Field(min_length=3, max_length=50)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
 
 
 class UserLogin(BaseModel):
@@ -14,29 +14,29 @@ class UserLogin(BaseModel):
 
 class WhitelistApply(BaseModel):
     minecraft_id: str
-    note: str = ""
+    note: str = Field(default="", max_length=255)
 
 
 class ChatMessageCreate(BaseModel):
-    message: str
+    message: str = Field(max_length=500)
 
 
 class FriendAdd(BaseModel):
-    friend_username: str
+    friend_username: str = Field(min_length=1, max_length=50)
 
 
 class GroupCreate(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=100)
 
 
 class GroupJoin(BaseModel):
-    group_name: str
+    group_name: str = Field(min_length=1, max_length=100)
 
 
 class TradePostCreate(BaseModel):
-    offer_item: str
-    want_item: str
-    note: str = ""
+    offer_item: str = Field(max_length=100)
+    want_item: str = Field(max_length=100)
+    note: str = Field(default="", max_length=255)
 
 
 class WhitelistReview(BaseModel):

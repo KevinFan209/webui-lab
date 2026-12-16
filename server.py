@@ -7,7 +7,7 @@ from typing import Optional
 
 import httpx
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request
-from fastapi.exceptions import HTTPException as FastAPIHTTPException
+from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from mcstatus import JavaServer
@@ -33,6 +33,16 @@ app = FastAPI(
 @app.exception_handler(FastAPIHTTPException)
 async def http_exception_handler(request: Request, exc: FastAPIHTTPException):
     return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    first_error = exc.errors()[0]
+    field = first_error["loc"][-1]
+    return JSONResponse(
+        status_code=422,
+        content={"error": f"{field}: {first_error['msg']}"},
+    )
 
 
 def require_login(

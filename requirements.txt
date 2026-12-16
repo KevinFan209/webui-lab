@@ -5,3 +5,4 @@ pymysql
 passlib[bcrypt]
 mcstatus
 httpx
+email-validator

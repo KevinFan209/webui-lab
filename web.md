@@ -267,7 +267,14 @@ _待填_
 **部署後才會出現的問題，為什麼本機測試測不出來**：`COOKIE_SECURE` 的 `secure` cookie 屬性是瀏覽器的規則——標記 `secure=True` 的 cookie，瀏覽器**只會在 https 連線下才送出**，在 http 連線下即使 cookie 存在也不會被帶上。這代表兩種方向都要注意：如果本機 `http://127.0.0.1` 開發時誤把 `COOKIE_SECURE` 設成 `true`，登入會「看起來成功」（`/api/login` 回應 200），但接下來每一個請求瀏覽器都不會帶上那個 cookie，後端 `require_login` 查不到 session，整個網站馬上又變成「未登入」——這個 bug 在本機測的時候用的協定（http）就直接決定了會不會發生，跟程式邏輯寫得對不對無關。反過來，如果部署到 `https://` 的公開網址卻忘記把 `COOKIE_SECURE` 設回 `true`，網站功能上不會壞（`secure=False` 的 cookie 在 http、https 連線下都能送出），只是少了「這個 cookie 只能在加密連線上傳輸」這層保護，是資安弱化、不是功能壞掉，也因此更容易被忽略。這類「只跟當下的協定/網域/路徑前綴有關、程式邏輯本身沒有錯」的問題，是本機測試測不出來的，只能在真正部署的環境裡實際測一次。
 
 **除錯紀錄**
-_待填_
+
+| 發現的問題 | 根本原因 | 修法 |
+|---|---|---|
+| 送出超過 500 字的聊天訊息，前端顯示「已送出」成功，但訊息其實被悄悄截斷成 500 字 | `schemas.py` 的 Pydantic model 完全沒有長度限制，跟資料庫欄位（`ChatMessage.message` 是 `String(500)`）對不起來；本機 MySQL 不是 strict mode，欄位超長不會報錯，而是直接靜默截斷 | 在 `schemas.py` 每個欄位加上對應資料庫欄位長度的 `Field(max_length=...)`，並新增一個 `RequestValidationError` 的全域 exception handler，讓驗證失敗時回傳清楚的 `{"error": "..."}` 錯誤，而不是讓資料庫悄悄把資料砍斷 |
+| 註冊時 `email` 欄位只是普通字串，填「不是 email 的文字」後端完全不會擋下來，前端 `type="email"` 的擋法一樣可以繞過 | 後端從來沒有真的驗證過 email 格式，只有前端 HTML5 的 `type="email"` 在擋 | `UserCreate.email` 改用 Pydantic 的 `EmailStr`（新增 `email-validator` 套件依賴），跟前端一致，後端也真的驗證格式 |
+| 註冊時使用者名稱/密碼長度前端有 `minlength` 擋，後端完全沒有對應限制 | 同上，後端沒跟上前端 W13 補的 HTML5 驗證規則 | `UserCreate.username`/`password` 補上跟前端一致的 `min_length`/`max_length` |
+
+這三個問題都是同一類：W13 只補了前端的 HTML5 驗證，但後端從頭到尾沒有對應跟上，違反了這學期一直強調的「前端驗證只是使用者體驗，後端驗證才是真正的防線」原則（見 W13 的「本週 Web 概念」）。是在使用者要求「把各個方面的功能都完善」之後主動全面檢查程式碼才發現的，不是原本 W13-W15 計畫清單裡列出的項目。
 
 **心得**
 _待填_
