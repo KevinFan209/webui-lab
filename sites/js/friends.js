@@ -12,6 +12,10 @@ async function loadFriends() {
         friends.forEach(function (friend) {
             const friendItem = document.createElement("li");
             friendItem.textContent = friend.username;
+            friendItem.classList.add("clickable-list-item");
+            friendItem.addEventListener("click", function () {
+                openFriendChat(friend.username, friendItem);
+            });
             friendsList.append(friendItem);
         });
     } catch (error) {

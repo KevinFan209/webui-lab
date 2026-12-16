@@ -74,6 +74,29 @@ body {
     list-style: none;
 }
 
+.friends-list li,
+.groups-list li {
+    padding: 4px 0;
+}
+
+.clickable-list-item {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 4px 8px !important;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.clickable-list-item:hover {
+    color: var(--color-text);
+    background: rgba(165, 232, 135, 0.1);
+}
+
+.chat-target-active {
+    color: #142211 !important;
+    background: var(--color-accent) !important;
+    font-weight: 700;
+}
+
 #add-friend-form input,
 #create-group-form input,
 #join-group-form input,
@@ -172,7 +195,8 @@ h1::before {
 
 #server-status,
 #whitelist-form,
-#chat-box {
+#chat-box,
+#direct-chat-box {
     position: relative;
     padding: 30px;
     overflow: hidden;
@@ -187,7 +211,8 @@ h1::before {
 
 #server-status::before,
 #whitelist-form::before,
-#chat-box::before {
+#chat-box::before,
+#direct-chat-box::before {
     position: absolute;
     top: 0;
     right: 0;
@@ -195,6 +220,22 @@ h1::before {
     height: 3px;
     background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
     content: "";
+}
+
+.chat-box-title {
+    margin: 0 0 14px;
+    color: var(--color-text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+#chat-messages,
+#direct-chat-messages {
+    max-height: 220px;
+    margin-bottom: 14px;
+    overflow-y: auto;
+    color: var(--color-muted);
+    font-size: 0.92rem;
 }
 
 #server-status {
@@ -216,7 +257,8 @@ h1::before {
 }
 
 #whitelist-form input,
-#chat-form input {
+#chat-form input,
+#direct-chat-form input {
     display: block;
     width: 100%;
     min-height: 52px;
@@ -232,19 +274,22 @@ h1::before {
 }
 
 #whitelist-form input::placeholder,
-#chat-form input::placeholder {
+#chat-form input::placeholder,
+#direct-chat-form input::placeholder {
     color: #8e9d90;
 }
 
 #whitelist-form input:focus,
-#chat-form input:focus {
+#chat-form input:focus,
+#direct-chat-form input:focus {
     border-color: var(--color-accent);
     background: rgba(9, 17, 12, 0.7);
     box-shadow: 0 0 0 4px rgba(165, 232, 135, 0.12);
 }
 
 #whitelist-form button,
-#chat-form button {
+#chat-form button,
+#direct-chat-form button {
     width: 100%;
     min-height: 52px;
     margin-top: 6px;
@@ -260,19 +305,22 @@ h1::before {
 }
 
 #whitelist-form button:hover,
-#chat-form button:hover {
+#chat-form button:hover,
+#direct-chat-form button:hover {
     transform: translateY(-2px);
     filter: brightness(1.07);
     box-shadow: 0 12px 26px rgba(117, 201, 87, 0.28);
 }
 
 #whitelist-form button:active,
-#chat-form button:active {
+#chat-form button:active,
+#direct-chat-form button:active {
     transform: translateY(0);
 }
 
 #whitelist-form button:focus-visible,
-#chat-form button:focus-visible {
+#chat-form button:focus-visible,
+#direct-chat-form button:focus-visible {
     outline: 3px solid #e5ffd7;
     outline-offset: 3px;
 }
@@ -336,7 +384,8 @@ h1::before {
 
     #server-status,
     #whitelist-form,
-    #chat-box {
+    #chat-box,
+    #direct-chat-box {
         padding: 28px;
     }
 }

@@ -34,9 +34,18 @@
                 <button type="submit">送出白名單申請</button>
             </form>
             <div id="chat-box">
+                <p class="chat-box-title">全站聊天室</p>
                 <div id="chat-messages"></div>
                 <form id="chat-form">
-                    <input type="text" name="message" placeholder="輸入訊息" required>
+                    <input type="text" name="message" placeholder="輸入訊息" required maxlength="500">
+                    <button type="submit">送出</button>
+                </form>
+            </div>
+            <div id="direct-chat-box">
+                <p id="direct-chat-title" class="chat-box-title">點選右側的好友或群組開始聊天</p>
+                <div id="direct-chat-messages"></div>
+                <form id="direct-chat-form" hidden>
+                    <input type="text" name="message" placeholder="輸入訊息" required maxlength="500">
                     <button type="submit">送出</button>
                 </form>
             </div>
@@ -67,6 +76,7 @@
     <script src="js/homepage.js"></script>
     <script src="js/status.js"></script>
     <script src="js/chat.js"></script>
+    <script src="js/direct-chat.js"></script>
     <script src="js/friends.js"></script>
     <script src="js/groups.js"></script>
 </body>

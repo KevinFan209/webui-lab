@@ -11,6 +11,7 @@ from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestVal
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from mcstatus import JavaServer
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 import database, models
 import schemas
@@ -373,6 +374,174 @@ def join_group(
     db.add(models.GroupMember(group_id=group.id, user_id=current_user.id))
     db.commit()
     return {"message": "已加入群組"}
+
+
+@app.get("/api/groups/{group_id}/messages")
+def get_group_messages(
+    group_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    membership = (
+        db.query(models.GroupMember)
+        .filter(
+            models.GroupMember.group_id == group_id,
+            models.GroupMember.user_id == current_user.id,
+        )
+        .first()
+    )
+    if membership is None:
+        raise HTTPException(status_code=403, detail="你不是這個群組的成員")
+
+    messages = (
+        db.query(models.GroupMessage)
+        .filter(models.GroupMessage.group_id == group_id)
+        .order_by(models.GroupMessage.created_at.desc(), models.GroupMessage.id.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "username": message.username,
+            "message": message.message,
+            "created_at": message.created_at.isoformat(),
+        }
+        for message in reversed(messages)
+    ]
+
+
+@app.post("/api/groups/{group_id}/messages")
+def create_group_message(
+    group_id: int,
+    chat_message: schemas.GroupMessageCreate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    membership = (
+        db.query(models.GroupMember)
+        .filter(
+            models.GroupMember.group_id == group_id,
+            models.GroupMember.user_id == current_user.id,
+        )
+        .first()
+    )
+    if membership is None:
+        raise HTTPException(status_code=403, detail="你不是這個群組的成員")
+
+    message = chat_message.message.strip()
+    if not message:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "訊息不能是空的"},
+        )
+
+    db.add(
+        models.GroupMessage(
+            group_id=group_id,
+            username=current_user.username,
+            message=message,
+        )
+    )
+    db.commit()
+    return {"message": "已送出"}
+
+
+@app.get("/api/friends/{friend_username}/messages")
+def get_direct_messages(
+    friend_username: str,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    friend = (
+        db.query(models.User)
+        .filter(models.User.username == friend_username)
+        .first()
+    )
+    if friend is None:
+        raise HTTPException(status_code=404, detail="找不到使用者")
+
+    is_friend = (
+        db.query(models.Friendship)
+        .filter(
+            models.Friendship.user_id == current_user.id,
+            models.Friendship.friend_id == friend.id,
+        )
+        .first()
+    )
+    if is_friend is None:
+        raise HTTPException(status_code=403, detail="還不是好友，無法私訊")
+
+    messages = (
+        db.query(models.DirectMessage)
+        .filter(
+            or_(
+                and_(
+                    models.DirectMessage.sender_id == current_user.id,
+                    models.DirectMessage.receiver_id == friend.id,
+                ),
+                and_(
+                    models.DirectMessage.sender_id == friend.id,
+                    models.DirectMessage.receiver_id == current_user.id,
+                ),
+            )
+        )
+        .order_by(models.DirectMessage.created_at.desc(), models.DirectMessage.id.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "username": message.sender_username,
+            "message": message.message,
+            "created_at": message.created_at.isoformat(),
+        }
+        for message in reversed(messages)
+    ]
+
+
+@app.post("/api/friends/{friend_username}/messages")
+def create_direct_message(
+    friend_username: str,
+    chat_message: schemas.DirectMessageCreate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    friend = (
+        db.query(models.User)
+        .filter(models.User.username == friend_username)
+        .first()
+    )
+    if friend is None:
+        raise HTTPException(status_code=404, detail="找不到使用者")
+
+    is_friend = (
+        db.query(models.Friendship)
+        .filter(
+            models.Friendship.user_id == current_user.id,
+            models.Friendship.friend_id == friend.id,
+        )
+        .first()
+    )
+    if is_friend is None:
+        raise HTTPException(status_code=403, detail="還不是好友，無法私訊")
+
+    message = chat_message.message.strip()
+    if not message:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "訊息不能是空的"},
+        )
+
+    db.add(
+        models.DirectMessage(
+            sender_id=current_user.id,
+            receiver_id=friend.id,
+            sender_username=current_user.username,
+            message=message,
+        )
+    )
+    db.commit()
+    return {"message": "已送出"}
 
 
 @app.get("/api/trade-posts")

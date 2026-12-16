@@ -42,3 +42,11 @@ class TradePostCreate(BaseModel):
 class WhitelistReview(BaseModel):
     index: int
     status: str
+
+
+class GroupMessageCreate(BaseModel):
+    message: str = Field(max_length=500)
+
+
+class DirectMessageCreate(BaseModel):
+    message: str = Field(max_length=500)

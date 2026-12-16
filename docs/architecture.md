@@ -45,9 +45,11 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 | `/api/whitelist-apply` | POST | ✅ | 送出白名單申請 |
 | `/api/whitelist-requests` | GET | ✅ | 列出待審申請（供審核頁用） |
 | `/api/whitelist-requests/review` | POST | ✅ | 核准/拒絕申請 |
-| `/api/chat` | GET / POST | ✅ | 聊天室讀取/發言 |
+| `/api/chat` | GET / POST | ✅ | 全站聊天室讀取/發言 |
 | `/api/friends`、`/api/friends/add` | GET / POST | ✅ | 好友列表/加好友 |
+| `/api/friends/{friend_username}/messages` | GET / POST | ✅ | 跟特定好友的私訊（會檢查雙方真的是好友） |
 | `/api/groups`、`/api/groups/create`、`/api/groups/join` | GET / POST | ✅ | 群組列表/建立/加入 |
+| `/api/groups/{group_id}/messages` | GET / POST | ✅ | 特定群組的聊天室（會檢查發言者真的是該群組成員） |
 | `/api/trade-posts` | GET / POST | ✅ | 交易看板讀取/張貼 |
 | `/map`、`/map/{path}` | GET | ✅ | BlueMap reverse proxy |
 

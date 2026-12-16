@@ -12,6 +12,10 @@ async function loadGroups() {
         groups.forEach(function (group) {
             const groupItem = document.createElement("li");
             groupItem.textContent = group.name;
+            groupItem.classList.add("clickable-list-item");
+            groupItem.addEventListener("click", function () {
+                openGroupChat(group.id, group.name, groupItem);
+            });
             groupsList.append(groupItem);
         });
     } catch (error) {
