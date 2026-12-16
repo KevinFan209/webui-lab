@@ -18,27 +18,22 @@ class WhitelistApply(BaseModel):
 
 
 class ChatMessageCreate(BaseModel):
-    username: str
     message: str
 
 
 class FriendAdd(BaseModel):
-    username: str
     friend_username: str
 
 
 class GroupCreate(BaseModel):
-    username: str
     name: str
 
 
 class GroupJoin(BaseModel):
-    username: str
     group_name: str
 
 
 class TradePostCreate(BaseModel):
-    username: str
     offer_item: str
     want_item: str
     note: str = ""

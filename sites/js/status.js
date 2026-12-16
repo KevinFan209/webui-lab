@@ -4,6 +4,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     fetch("/api/status")
         .then(function (response) {
+            if (redirectToLoginIfUnauthorized(response)) {
+                return Promise.reject(new Error("unauthorized"));
+            }
             return response.json();
         })
         .then(function (data) {
@@ -36,6 +39,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     note: note
                 })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {

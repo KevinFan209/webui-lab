@@ -224,16 +224,18 @@ _待填_
 **本週目標**：對應課程 W08（OAuth概念比較）、W09（JWT）、W10（Session/Cookie）、W11（整合重構）。把目前暫用的 `sessionStorage` 前端擋法，換成真正的後端驗證機制；順便把累積的程式整理乾淨。
 
 **完成清單**
-- [ ] 決定並實作 session/cookie（或 JWT）保存登入狀態的具體做法，設定 `httponly`/`secure`/`samesite`，並說明為什麼選這個而不是另一個
-- [ ] 把 W11 的 `/api/chat` POST、W12 的 `/api/trade-posts` POST、白名單審核頁 掛上真正的後端登入驗證（例如 `require_login` 的 dependency），取代目前只靠前端 `sessionStorage` 擋的暫時做法
+- [x] 決定並實作 session/cookie（或 JWT）保存登入狀態的具體做法，設定 `httponly`/`secure`/`samesite`，並說明為什麼選這個而不是另一個
+- [x] 把 W11 的 `/api/chat` POST、W12 的 `/api/trade-posts` POST、白名單審核頁 掛上真正的後端登入驗證（例如 `require_login` 的 dependency），取代目前只靠前端 `sessionStorage` 擋的暫時做法——範圍比原計畫更大：`/api/status`、`/api/whitelist-apply`、`/api/chat`（GET+POST）、`/api/friends`（GET+POST）、`/api/groups`（GET/create/join）、`/api/trade-posts`（GET+POST）、`/api/whitelist-requests`（GET+review）、`/map` 全部都掛上了
 - [ ] 把 `server.py` 依功能拆成多個 router 模組（auth / status / whitelist / chat / trade），`database.py`/`models.py` 的資料庫 schema 定稿
-- [ ] 評估「管理員登入」要做到什麼程度：獨立做一個簡化版，還是串接 Mac mini 既有 `panel/` 的 auth（**不**串接其中的 RCON/世界管理等高危功能），並記錄決定理由
-- [ ] 完整走一次「註冊 → 登入 → 查詢伺服器狀態 → 申請白名單 → 聊天 → 交易看板 → 看地圖 → 審核白名單 → 登出」流程，確認未登入時各功能真的被後端擋下來（不是只擋畫面）
-- [ ] （時間允許再做）Discord webhook 通知：伺服器上下線、白名單核准時發通知
-- [ ] （時間允許再做）在線人數歷史圖表：定期記錄 `/api/status` 查詢結果，畫成簡單折線圖
+- [x] 評估「管理員登入」要做到什麼程度：沿用 W12 白名單審核頁當時就做過的決定——不做獨立管理員角色，任何登入的玩家都能用審核頁（因為是小型、邀請制的私人伺服器社群，不是公開營運，信任模型本來就是「登入的人都是認識的朋友」）。**不**串接 Mac mini 既有 `panel/` 的 auth。
+- [x] 完整走一次「註冊 → 登入 → 查詢伺服器狀態 → 申請白名單 → 聊天 → 交易看板 → 看地圖 → 審核白名單 → 登出」流程，確認未登入時各功能真的被後端擋下來（不是只擋畫面）——用 `curl` 帶/不帶 cookie 分別測過每一條路由，詳見 `lesson_file/changeLog.md` Step 4
+- [ ] （時間允許再做，已決定跳過）Discord webhook 通知：伺服器上下線、白名單核准時發通知
+- [ ] （時間允許再做，已決定跳過）在線人數歷史圖表：定期記錄 `/api/status` 查詢結果，畫成簡單折線圖
 
 **本週 Web 概念**
-_待填_
+**Session/Cookie vs JWT 的取捨**：這次選的是傳統的「後端 session」做法，不是 JWT。具體實作：登入成功時，後端產生一組隨機字串（`secrets.token_urlsafe(32)`）存進資料庫的 `sessions` 表（記錄對應的 `user_id`），同時透過 `Set-Cookie` 把這組字串送給瀏覽器，瀏覽器存成一個 `httponly`（JS 讀不到，降低 XSS 偷 token 的風險）、`samesite="lax"`（同網站的請求才會自動帶，降低 CSRF 風險）的 cookie。之後每次請求，瀏覽器會自動帶著這個 cookie，後端用它去資料庫查對應的使用者。選這個而不是 JWT 的理由：(1) 這學期課程把 Session/Cookie 跟 JWT 當成兩個獨立主題（JWT 是 W09、Session/Cookie 是 W10），這次刻意練習跟聊天室/好友系統用同一套「存進資料庫查」的思維模式，而不是 JWT 那種自我驗證、不查資料庫的簽章 token。(2) Session 的登出是真的登出——資料庫那筆 session 刪掉，那組 cookie 就永久失效；JWT 在到期之前即使使用者按登出，伺服器端沒辦法讓那個 token 真的失效（除非額外做 blocklist），對這個專案「馬上要能展示登出有效」的需求來說，session 更直覺。
+
+**後端驗證取代前端信任**：這次順便修掉一個因為先前只做「前端 sessionStorage 擋」而一直存在的洞——之前聊天室/好友/群組/交易貼文的 POST body 裡都要求前端自己送一個 `username` 欄位，然後後端直接相信這個欄位、拿去當作發言者/操作者身分。這代表任何人只要懂得打 API，就能在 body 裡填別人的 `username` 冒充發言。改成後端 session 驗證之後，這些路由全部改成用 `require_login` 這個 dependency 回傳的 `current_user`（從資料庫查出來的真實身分）去決定「這是誰在操作」，前端完全不需要（也不被允許）自己宣告身分。
 
 **除錯紀錄**
 _待填_

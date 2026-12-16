@@ -1,10 +1,11 @@
-const username = sessionStorage.getItem("username");
-
 async function loadMessages() {
     const chatMessages = document.getElementById("chat-messages");
 
     try {
         const response = await fetch("/api/chat");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         const messages = await response.json();
 
         chatMessages.innerHTML = "";
@@ -38,8 +39,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ username, message })
+                body: JSON.stringify({ message })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {

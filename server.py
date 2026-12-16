@@ -1,10 +1,13 @@
 import json
 import os
 import re
+import secrets
 from datetime import datetime, timezone
+from typing import Optional
 
 import httpx
-from fastapi import Depends, FastAPI, Request
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request
+from fastapi.exceptions import HTTPException as FastAPIHTTPException
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from mcstatus import JavaServer
@@ -18,11 +21,40 @@ database.Base.metadata.create_all(bind=database.engine)
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 BLUEMAP_BASE_URL = "http://192.168.0.109:8100"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7  # 7 天
 
 app = FastAPI(
     docs_url="/api/docs",
     root_path=os.getenv("ROOT_PATH", "")
 )
+
+
+@app.exception_handler(FastAPIHTTPException)
+async def http_exception_handler(request: Request, exc: FastAPIHTTPException):
+    return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
+
+
+def require_login(
+    session_token: Optional[str] = Cookie(default=None),
+    db: Session = Depends(database.get_db),
+) -> models.User:
+    if session_token is None:
+        raise HTTPException(status_code=401, detail="請先登入")
+
+    user_session = (
+        db.query(models.UserSession)
+        .filter(models.UserSession.session_token == session_token)
+        .first()
+    )
+    if user_session is None:
+        raise HTTPException(status_code=401, detail="請先登入")
+
+    user = db.query(models.User).filter(models.User.id == user_session.user_id).first()
+    if user is None:
+        raise HTTPException(status_code=401, detail="請先登入")
+
+    return user
 
 @app.post("/api/register")
 def register_user(
@@ -70,11 +102,40 @@ def login_user(
             content={"error": "帳號或密碼錯誤"},
         )
 
-    return {"message": "登入成功"}
+    session_token = secrets.token_urlsafe(32)
+    db.add(models.UserSession(session_token=session_token, user_id=existing_user.id))
+    db.commit()
+
+    response = JSONResponse(content={"message": "登入成功"})
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=COOKIE_SECURE,
+        samesite="lax",
+        max_age=SESSION_MAX_AGE_SECONDS,
+    )
+    return response
+
+
+@app.post("/api/logout")
+def logout_user(
+    session_token: Optional[str] = Cookie(default=None),
+    db: Session = Depends(database.get_db),
+):
+    if session_token is not None:
+        db.query(models.UserSession).filter(
+            models.UserSession.session_token == session_token
+        ).delete()
+        db.commit()
+
+    response = JSONResponse(content={"message": "已登出"})
+    response.delete_cookie("session_token")
+    return response
 
 
 @app.get("/api/status")
-def get_server_status():
+def get_server_status(current_user: models.User = Depends(require_login)):
     try:
         server = JavaServer.lookup("schmidt-lawsuits.tun.ply.gg")
         status = server.status()
@@ -90,7 +151,10 @@ def get_server_status():
 
 
 @app.post("/api/whitelist-apply")
-def apply_for_whitelist(application: schemas.WhitelistApply):
+def apply_for_whitelist(
+    application: schemas.WhitelistApply,
+    current_user: models.User = Depends(require_login),
+):
     if not re.fullmatch(r"[A-Za-z0-9_]{3,16}", application.minecraft_id):
         return JSONResponse(
             status_code=400,
@@ -119,7 +183,10 @@ def apply_for_whitelist(application: schemas.WhitelistApply):
 
 
 @app.get("/api/chat")
-def get_chat_messages(db: Session = Depends(database.get_db)):
+def get_chat_messages(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
     messages = (
         db.query(models.ChatMessage)
         .order_by(models.ChatMessage.created_at.desc(), models.ChatMessage.id.desc())
@@ -140,6 +207,7 @@ def get_chat_messages(db: Session = Depends(database.get_db)):
 def create_chat_message(
     chat_message: schemas.ChatMessageCreate,
     db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
 ):
     message = chat_message.message.strip()
     if not message:
@@ -149,7 +217,7 @@ def create_chat_message(
         )
 
     new_message = models.ChatMessage(
-        username=chat_message.username,
+        username=current_user.username,
         message=message,
     )
     db.add(new_message)
@@ -161,24 +229,20 @@ def create_chat_message(
 def add_friend(
     friendship: schemas.FriendAdd,
     db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
 ):
-    if friendship.username == friendship.friend_username:
+    if current_user.username == friendship.friend_username:
         return JSONResponse(
             status_code=400,
             content={"error": "不能把自己加為好友"},
         )
 
-    user = (
-        db.query(models.User)
-        .filter(models.User.username == friendship.username)
-        .first()
-    )
     friend = (
         db.query(models.User)
         .filter(models.User.username == friendship.friend_username)
         .first()
     )
-    if user is None or friend is None:
+    if friend is None:
         return JSONResponse(
             status_code=400,
             content={"error": "找不到使用者"},
@@ -187,7 +251,7 @@ def add_friend(
     existing_friendship = (
         db.query(models.Friendship)
         .filter(
-            models.Friendship.user_id == user.id,
+            models.Friendship.user_id == current_user.id,
             models.Friendship.friend_id == friend.id,
         )
         .first()
@@ -200,8 +264,8 @@ def add_friend(
 
     db.add_all(
         [
-            models.Friendship(user_id=user.id, friend_id=friend.id),
-            models.Friendship(user_id=friend.id, friend_id=user.id),
+            models.Friendship(user_id=current_user.id, friend_id=friend.id),
+            models.Friendship(user_id=friend.id, friend_id=current_user.id),
         ]
     )
     db.commit()
@@ -209,18 +273,14 @@ def add_friend(
 
 
 @app.get("/api/friends")
-def get_friends(username: str, db: Session = Depends(database.get_db)):
-    user = db.query(models.User).filter(models.User.username == username).first()
-    if user is None:
-        return JSONResponse(
-            status_code=400,
-            content={"error": "找不到使用者"},
-        )
-
+def get_friends(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
     friend_ids = [
         friendship.friend_id
         for friendship in db.query(models.Friendship)
-        .filter(models.Friendship.user_id == user.id)
+        .filter(models.Friendship.user_id == current_user.id)
         .all()
     ]
     friends = db.query(models.User).filter(models.User.id.in_(friend_ids)).all()
@@ -228,18 +288,14 @@ def get_friends(username: str, db: Session = Depends(database.get_db)):
 
 
 @app.get("/api/groups")
-def get_groups(username: str, db: Session = Depends(database.get_db)):
-    user = db.query(models.User).filter(models.User.username == username).first()
-    if user is None:
-        return JSONResponse(
-            status_code=400,
-            content={"error": "找不到使用者"},
-        )
-
+def get_groups(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
     group_ids = [
         membership.group_id
         for membership in db.query(models.GroupMember)
-        .filter(models.GroupMember.user_id == user.id)
+        .filter(models.GroupMember.user_id == current_user.id)
         .all()
     ]
     groups = db.query(models.Group).filter(models.Group.id.in_(group_ids)).all()
@@ -250,14 +306,8 @@ def get_groups(username: str, db: Session = Depends(database.get_db)):
 def create_group(
     group: schemas.GroupCreate,
     db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
 ):
-    user = db.query(models.User).filter(models.User.username == group.username).first()
-    if user is None:
-        return JSONResponse(
-            status_code=400,
-            content={"error": "找不到使用者"},
-        )
-
     existing_group = (
         db.query(models.Group)
         .filter(models.Group.name == group.name)
@@ -269,12 +319,12 @@ def create_group(
             content={"error": "群組名稱已被使用"},
         )
 
-    new_group = models.Group(name=group.name, created_by=user.id)
+    new_group = models.Group(name=group.name, created_by=current_user.id)
     db.add(new_group)
     db.commit()
     db.refresh(new_group)
 
-    db.add(models.GroupMember(group_id=new_group.id, user_id=user.id))
+    db.add(models.GroupMember(group_id=new_group.id, user_id=current_user.id))
     db.commit()
     return {"message": "群組已建立"}
 
@@ -283,18 +333,8 @@ def create_group(
 def join_group(
     membership: schemas.GroupJoin,
     db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
 ):
-    user = (
-        db.query(models.User)
-        .filter(models.User.username == membership.username)
-        .first()
-    )
-    if user is None:
-        return JSONResponse(
-            status_code=400,
-            content={"error": "找不到使用者"},
-        )
-
     group = (
         db.query(models.Group)
         .filter(models.Group.name == membership.group_name)
@@ -310,7 +350,7 @@ def join_group(
         db.query(models.GroupMember)
         .filter(
             models.GroupMember.group_id == group.id,
-            models.GroupMember.user_id == user.id,
+            models.GroupMember.user_id == current_user.id,
         )
         .first()
     )
@@ -320,13 +360,16 @@ def join_group(
             content={"error": "已經加入這個群組"},
         )
 
-    db.add(models.GroupMember(group_id=group.id, user_id=user.id))
+    db.add(models.GroupMember(group_id=group.id, user_id=current_user.id))
     db.commit()
     return {"message": "已加入群組"}
 
 
 @app.get("/api/trade-posts")
-def get_trade_posts(db: Session = Depends(database.get_db)):
+def get_trade_posts(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
     posts = (
         db.query(models.TradePost)
         .order_by(models.TradePost.created_at.desc(), models.TradePost.id.desc())
@@ -349,6 +392,7 @@ def get_trade_posts(db: Session = Depends(database.get_db)):
 def create_trade_post(
     trade_post: schemas.TradePostCreate,
     db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
 ):
     offer_item = trade_post.offer_item.strip()
     want_item = trade_post.want_item.strip()
@@ -359,7 +403,7 @@ def create_trade_post(
         )
 
     new_post = models.TradePost(
-        username=trade_post.username,
+        username=current_user.username,
         offer_item=offer_item,
         want_item=want_item,
         note=trade_post.note.strip(),
@@ -370,7 +414,7 @@ def create_trade_post(
 
 
 @app.get("/api/whitelist-requests")
-def get_whitelist_requests():
+def get_whitelist_requests(current_user: models.User = Depends(require_login)):
     requests_path = os.path.join("data", "whitelist_requests.json")
     if not os.path.exists(requests_path):
         return []
@@ -391,7 +435,10 @@ def get_whitelist_requests():
 
 
 @app.post("/api/whitelist-requests/review")
-def review_whitelist_request(review: schemas.WhitelistReview):
+def review_whitelist_request(
+    review: schemas.WhitelistReview,
+    current_user: models.User = Depends(require_login),
+):
     if review.status not in ("approved", "rejected"):
         return JSONResponse(
             status_code=400,
@@ -422,12 +469,16 @@ def review_whitelist_request(review: schemas.WhitelistReview):
 
 
 @app.get("/map")
-async def proxy_bluemap_root():
+async def proxy_bluemap_root(current_user: models.User = Depends(require_login)):
     return RedirectResponse(url="/map/")
 
 
 @app.get("/map/{path:path}")
-async def proxy_bluemap(path: str, request: Request):
+async def proxy_bluemap(
+    path: str,
+    request: Request,
+    current_user: models.User = Depends(require_login),
+):
     target_url = f"{BLUEMAP_BASE_URL}/{path}"
     try:
         async with httpx.AsyncClient() as client:

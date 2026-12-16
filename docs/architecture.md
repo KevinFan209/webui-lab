@@ -45,5 +45,12 @@ Mac mini 的 BlueMap（3D地圖，`http://192.168.0.109:8100`）原本僅限內�
   開入口（IIS reverse proxy），之後 W14 補後端登入驗證時，這兩個 proxy 路由也可以直接掛上 `require_login`。這跟 W11-W12
   的聊天室/交易看板/白名單審核是同一個已知、刻意延後的安全缺口，不是地圖特有的新風險。
 
+## 登入與授權機制（W14 定案）
+採用後端 session（存資料庫 + httponly cookie），不是 JWT。登入成功時，`server.py` 產生一組隨機 token（`secrets.token_urlsafe(32)`），寫進新增的 `sessions` 資料表（對應 `user_id`），同時用 `Set-Cookie` 把它送給瀏覽器（`httponly=True`、`samesite="lax"`、`secure` 由 `COOKIE_SECURE` 環境變數控制，本機 http 開發預設關閉，部署到 https 要記得打開）。所有需要登入的路由都掛上 `require_login` 這個 FastAPI dependency，從 cookie 查出真正的使用者身分（`current_user`），而不是像先前那樣相信前端在 request body 裡自己宣告的 `username`。
+
+選 session 不選 JWT 的理由：(1) 這學期課程把兩者當成不同主題教，刻意跟既有的「查資料庫」設計風格一致；(2) session 登出是真的登出——資料庫那筆紀錄被刪掉後，舊 cookie 立刻失效，不需要額外做 JWT 的 blocklist 機制。
+
+**管理員角色的決定**：這個專案**沒有**做獨立的管理員角色/登入。白名單審核頁開放給任何登入的使用者操作。理由：這是一個小型、邀請制的私人 Minecraft 伺服器社群（不是公開營運的商業服務），能登入站台的人本來就是認識的朋友，信任模型跟公開電商網站的「陌生使用者 vs 管理員」不一樣；為這個規模刻意做一套角色權限系統，複雜度大於實際需要的保護。也**不**串接 Mac mini 既有 `panel/` 的 auth——`panel/` 裡有 RCON console、世界管理等高危操作，這個公開網站從頭到尾都刻意跟它分開（見上方「模組劃分」）。
+
 ## 部署方式
 延續 W03 已完成的架構：本機用 `uvicorn server:app --host 0.0.0.0 --port 7777` 開發測試；正式對外展示時設定 `ROOT_PATH` 環境變數，透過 IIS reverse proxy 掛到 `https://demo.wke.csie.ncnu.edu.tw/s112213070/`。

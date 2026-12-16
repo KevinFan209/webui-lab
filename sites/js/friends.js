@@ -1,12 +1,11 @@
-const currentUsername = sessionStorage.getItem("username");
-
 async function loadFriends() {
     const friendsList = document.getElementById("friends-list");
 
     try {
-        const response = await fetch(
-            `/api/friends?username=${encodeURIComponent(currentUsername)}`
-        );
+        const response = await fetch("/api/friends");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         const friends = await response.json();
 
         friendsList.innerHTML = "";
@@ -40,10 +39,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: currentUsername,
                     friend_username: friendUsername
                 })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {

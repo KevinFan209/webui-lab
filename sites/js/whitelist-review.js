@@ -4,6 +4,9 @@ async function loadReviewRequests() {
 
     try {
         const response = await fetch("/api/whitelist-requests");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         requests = await response.json();
     } catch (error) {
         reviewList.innerHTML = "";
@@ -63,6 +66,9 @@ async function submitReview(index, status) {
             },
             body: JSON.stringify({ index: index, status: status })
         });
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         const data = await response.json();
 
         if (response.ok) {

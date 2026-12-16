@@ -1,10 +1,11 @@
-const tradeUsername = sessionStorage.getItem("username");
-
 async function loadTradePosts() {
     const tradeList = document.getElementById("trade-list");
 
     try {
         const response = await fetch("/api/trade-posts");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         const posts = await response.json();
 
         tradeList.innerHTML = "";
@@ -47,12 +48,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: tradeUsername,
                     offer_item: formData.get("offer_item"),
                     want_item: formData.get("want_item"),
                     note: formData.get("note")
                 })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {

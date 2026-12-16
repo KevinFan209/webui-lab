@@ -1,12 +1,11 @@
-const groupListUsername = sessionStorage.getItem("username");
-
 async function loadGroups() {
     const groupsList = document.getElementById("groups-list");
 
     try {
-        const response = await fetch(
-            `/api/groups?username=${encodeURIComponent(groupListUsername)}`
-        );
+        const response = await fetch("/api/groups");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return;
+        }
         const groups = await response.json();
 
         groupsList.innerHTML = "";
@@ -40,10 +39,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: groupListUsername,
                     name: groupName
                 })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {
@@ -71,10 +72,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    username: groupListUsername,
                     group_name: groupName
                 })
             });
+            if (redirectToLoginIfUnauthorized(response)) {
+                return;
+            }
             const data = await response.json();
 
             if (response.ok) {

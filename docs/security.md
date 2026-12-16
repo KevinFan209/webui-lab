@@ -1,11 +1,11 @@
 # 資安檢查清單 (Security Checklist)
 
-逐項評估專案是否存在以下風險，並記錄因應方式。最後更新：W13（2026-12-16）。
+逐項評估專案是否存在以下風險，並記錄因應方式。最後更新：W14（2026-12-16）。
 
 - [x] **XSS**：使用者輸入是否有適當跳脫/驗證，避免注入惡意 script？
-- [ ] **CSRF**：跨站請求是否有防護機制（如 token）？
+- [x] **CSRF**：跨站請求是否有防護機制（如 token）？
 - [x] **CORS**：API 的跨來源設定是否合理，未過度開放？
-- [ ] **Auth（身分驗證）**：登入/權限機制設計，session/cookie/JWT 的取捨與理由？
+- [x] **Auth（身分驗證）**：登入/權限機制設計，session/cookie/JWT 的取捨與理由？
 - [x] **輸入驗證**：前端與（若有）後端是否都對輸入做驗證，而非只信任前端？
 - [ ] **HTTPS**：正式環境是否使用 HTTPS？
 - [x] **密鑰管理**：API 金鑰/密碼是否曾出現在前端程式碼或 git 歷史中？
@@ -22,10 +22,11 @@
 - [x] **CORS**：前端一律呼叫自己同網域的 API（same-origin，`fetch("/api/...")` 都是相對路徑），`server.py` 沒有加任何 CORS middleware，瀏覽器預設的 same-origin policy 就足夠。`/map` reverse proxy 雖然會連到 Mac mini 的內網位址，但那是伺服器對伺服器的 `httpx` 請求，不是瀏覽器直接跨來源呼叫，不受 CORS 規範約束，瀏覽器端看到的永遠是自己網域底下的 `/map/...`。
 - [x] **依賴套件風險**：`requirements.txt` 裡的套件（`fastapi`/`uvicorn`/`sqlalchemy`/`pymysql`/`passlib[bcrypt]`/`mcstatus`/`httpx`）都是 PyPI 上有大量使用者、持續維護的主流套件，沒有使用來路不明的套件或自行貼上的 CDN script；前端沒有引入任何第三方 CDN。
 - [x] **密鑰管理**：目前專案裡沒有任何 API 金鑰；資料庫連線字串 `database.py` 用 `os.getenv("DATABASE_URL", "mysql+pymysql://root:@localhost/1151WebProgramming")`，預設值只是本機開發用、密碼本來就是空的，不是真正的機密，正式部署時可透過環境變數覆蓋，不會把正式密碼寫進程式碼或 git 歷史。
-- [ ] **Auth（身分驗證）**：目前的「登入保護」（`sites/js/auth-guard.js`）只在前端檢查 `sessionStorage.getItem("isLoggedIn")`，不是真正的後端授權——打開瀏覽器 devtools 手動設定 `sessionStorage` 就能繞過，所有 `/api/chat`、`/api/friends`、`/api/groups`、`/api/trade-posts`、`/api/whitelist-requests` 等路由目前後端完全沒有擋未登入的請求。這是已知、刻意延後的安全缺口（W11-W12 規劃時就記錄在 `web.md`），預計 W14 補上真正的 session/cookie 後端驗證。
-- [ ] **CSRF**：目前沒有用 cookie 保存登入狀態（用的是前端 `sessionStorage`，不會被瀏覽器自動帶到跨站請求裡），所以現階段 CSRF 風險低——CSRF 攻擊的前提是瀏覽器會自動帶身分憑證（例如 cookie）到任何網站發出的請求，目前完全沒有這個機制可以被濫用。但 W14 一旦改用 cookie-based session，就會重新引入 CSRF 風險，需要搭配 `SameSite=Lax`（或 `Strict`）設定來防範，屆時這一項要重新評估並打勾。
-- [ ] **HTTPS**：本機開發用 `http://127.0.0.1`；正式展示會透過課程的 IIS reverse proxy（`https://demo.wke.csie.ncnu.edu.tw/s112213070/`）對外，HTTPS 是由 IIS 那層處理，不是這個 FastAPI 專案自己做 TLS termination。這一項要留到 W15 實際部署驗證時，在瀏覽器網址列確認最終公開網址是 `https://` 才能打勾。
+- [x] **Auth（身分驗證，W14 補上真正的後端驗證）**：原本的「登入保護」只在前端檢查 `sessionStorage`，可以被瀏覽器 devtools 繞過。W14 改成真正的後端 session：登入成功時產生一組隨機 token（`secrets.token_urlsafe(32)`），存進資料庫的 `sessions` 表並對應到使用者，同時用 `Set-Cookie` 送給瀏覽器（`httponly=True`、`samesite="lax"`）；之後 `server.py` 用 `require_login` 這個 dependency 在每個需要登入的路由檢查這個 cookie，查不到或查無對應使用者就直接回 401。這個 dependency 掛在 `/api/status`、`/api/whitelist-apply`、`/api/chat`（GET+POST）、`/api/friends`（GET+POST）、`/api/groups`（GET/create/join）、`/api/trade-posts`（GET+POST）、`/api/whitelist-requests`（GET+review）、`/map` 全部需要登入的路由上，用 `curl` 不帶 cookie 實測過每一條都正確回 401。登出（`/api/logout`）會把資料庫裡那筆 session 真的刪掉，不是只清前端狀態，用舊 cookie 再打一次會變回 401（已實測）。順便修掉一個連帶的洞：原本聊天室/好友/群組/交易貼文的 POST body 都是前端自己宣告 `username`、後端直接信任，現在全部改成用 `require_login` 查出來的真實身分，不可能冒充別人。
+- [x] **CSRF（W14 重新評估）**：改用 cookie-based session 之後，CSRF 風險重新出現（瀏覽器會自動把 cookie 帶到任何網站發出的請求），用 `samesite="lax"` 設定防範——`lax` 讓 cookie 只在「使用者自己在這個網站上操作」或「從外部網站點連結導覽過來」時才會帶上，但另一個網站用 `<form>` 或 JS 在背景對這個網站發 POST 請求時不會帶 cookie，擋掉了大多數 CSRF 攻擊手法（偽造表單自動送出）。沒有再額外做 CSRF token，因為這個專案沒有「讓使用者在別的網站上按個按鈕就觸發动作」的高風險場景（沒有轉帳、刪除帳號等級的操作），`samesite=lax` 這個瀏覽器原生機制的 CP 值已經足夠。
+- [ ] **HTTPS**：本機開發用 `http://127.0.0.1`；正式展示會透過課程的 IIS reverse proxy（`https://demo.wke.csie.ncnu.edu.tw/s112213070/`）對外，HTTPS 是由 IIS 那層處理，不是這個 FastAPI 專案自己做 TLS termination。目前 `COOKIE_SECURE` 環境變數預設 `false`（本機 http 環境下 cookie 才送得出去），**部署到 IIS 的 https 網址時要記得把 `COOKIE_SECURE=true`**，否則 cookie 會在不安全的連線上也被送出。這一項要留到 W15 實際部署驗證時，確認網址是 `https://` 且環境變數有正確設定才能打勾。
 
 ## 已發現問題與處理紀錄
 
 - **2026-12-16（W13）**：複查全站 `innerHTML` 用法，確認沒有 XSS 漏洞（詳見上方「XSS（W13 複查）」）。沒有發現需要修復的問題，純粹是確認既有寫法（一直都用 `textContent`）符合預期。
+- **2026-12-16（W14）**：把前端 `sessionStorage` 登入保護換成後端 session 驗證時，發現並修掉一個身分冒充漏洞——`/api/chat`、`/api/friends/add`、`/api/groups/create`、`/api/groups/join`、`/api/trade-posts` 這幾個 POST 路由原本都是前端在請求 body 裡自己宣告 `username`，後端直接信任這個欄位當作操作者身分，等於任何登入的人都能在 body 裡填別人的帳號冒充發言/操作。根因是這些路由是在還沒有真正登入驗證機制時就寫好的，「操作者是誰」當時只能先讓前端自己講。修法：這些路由都改成用 `require_login` dependency 回傳的 `current_user`（從資料庫 session 查出來的真實身分）取代請求 body 裡的 `username`，`schemas.py` 對應的 Pydantic model 也拿掉了 `username` 欄位。
