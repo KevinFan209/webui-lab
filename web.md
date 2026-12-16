@@ -337,3 +337,19 @@ _待填_
 
 **心得**
 _待填_
+
+---
+
+## 課程週次外 — index.html 與 about.html 補上 header + sidebar
+
+**完成清單**
+- 把 `homepage.html` 的共用版面 CSS（`:root` 變數、`.site-header*`、`.page-layout`、`.sidebar*`）抽成獨立的 `sites/css/shared.css`，三個頁面共用。
+- `index.html`（登入頁）與 `about.html`（公開介紹頁）都改成跟 `homepage.html` 一樣的「上方 header + 左側 sidebar + 中間主內容」版面。
+
+**本週 Web 概念**：CSS 重複程式碼的抽取（extract shared styles）。三個頁面原本各自複製貼上同一份 `:root` 顏色變數跟 header/sidebar 樣式，改一個地方（例如想換主題色）就要同步改三份、容易漏改或改歪。抽成 `shared.css` 之後，共用的視覺規則只有一份，頁面各自的 CSS 只留「這個頁面獨有」的樣式，這是避免程式碼重複（DRY, Don't Repeat Yourself）在 CSS 上的實際應用。
+
+**除錯紀錄**
+- 幫新加的 `.auth-container`（index.html）、`.about-container`（about.html）補上跟 `.homepage-container` 一樣的手機版覆寫（`flex: 1 1 auto; margin: 0;`）。原因：這三個容器桌面版都用 `flex: 0 1 700px; margin: 0 auto;` 限制寬度並置中，但手機版的 `.page-layout` 會把 `flex-direction` 切成 `column`，這時候同一個 `flex-basis` 影響的軸向從「寬度」變成「高度」，如果沒覆寫，手機上這塊內容會先被撐出一個 700px 高的框再收縮，畫面會不自然。這個問題在 Step 11 幫 `.homepage-container` 加寬度限制時就已經發現並修過，這次加新頁面時記得比照辦理，避免同個坑踩兩次。
+
+**心得**
+_待填_

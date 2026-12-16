@@ -1,66 +1,9 @@
-:root {
-    color-scheme: dark;
-    font-family: "Segoe UI", "Noto Sans TC", sans-serif;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-
-    --color-text: #edf4eb;
-    --color-muted: #a7b5a6;
-    --color-accent: #a5e887;
-    --color-accent-strong: #75c957;
-    --color-surface: rgba(24, 37, 31, 0.88);
-    --color-border: rgba(202, 233, 188, 0.13);
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    min-width: 320px;
-    min-height: 100vh;
-    margin: 0;
-    padding: 64px 24px;
-    color: var(--color-text);
-    background:
-        radial-gradient(ellipse at 16% 16%, rgba(86, 142, 73, 0.25), transparent 34%),
-        radial-gradient(ellipse at 88% 82%, rgba(49, 111, 88, 0.2), transparent 32%),
-        linear-gradient(145deg, #101913 0%, #17251d 52%, #101a17 100%);
-}
-
 .about-container {
     display: grid;
     gap: 20px;
-    width: min(100%, 720px);
+    flex: 0 1 700px;
+    width: 100%;
     margin: 0 auto;
-}
-
-.about-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.about-header h1 {
-    margin: 0;
-    color: #f0f6eb;
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-}
-
-.back-link {
-    color: var(--color-text);
-    text-decoration: none;
-    font-weight: 650;
-}
-
-.back-link:hover {
-    color: var(--color-accent);
 }
 
 .about-card {
@@ -118,20 +61,12 @@ body {
 }
 
 @media (max-width: 680px) {
-    body {
-        padding: 48px 20px;
+    .about-container {
+        flex: 1 1 auto;
+        margin: 0;
     }
 
     .about-card {
         padding: 24px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
     }
 }

@@ -1,0 +1,127 @@
+:root {
+    color-scheme: dark;
+    font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    --color-text: #edf4eb;
+    --color-muted: #a7b5a6;
+    --color-accent: #a5e887;
+    --color-accent-strong: #75c957;
+    --color-surface: rgba(24, 37, 31, 0.88);
+    --color-border: rgba(202, 233, 188, 0.13);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    background:
+        radial-gradient(ellipse at 16% 16%, rgba(86, 142, 73, 0.25), transparent 34%),
+        radial-gradient(ellipse at 88% 82%, rgba(49, 111, 88, 0.2), transparent 32%),
+        linear-gradient(145deg, #101913 0%, #17251d 52%, #101a17 100%);
+}
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    backdrop-filter: blur(14px);
+}
+
+.site-header-title {
+    margin: 0;
+    color: #f0f6eb;
+    font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.site-header-nav {
+    flex: 1;
+}
+
+.site-header-nav a {
+    color: var(--color-muted);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.site-header-nav a:hover {
+    color: var(--color-text);
+}
+
+.page-layout {
+    display: flex;
+    gap: 24px;
+    width: 100%;
+    padding: 32px;
+    align-items: flex-start;
+}
+
+.sidebar {
+    flex: 0 0 220px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+}
+
+.sidebar-link {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.sidebar-link:hover {
+    background: rgba(165, 232, 135, 0.12);
+}
+
+@media (max-width: 680px) {
+    .site-header {
+        flex-wrap: wrap;
+        padding: 14px 20px;
+    }
+
+    .site-header-nav {
+        order: 1;
+        flex: 1 1 100%;
+    }
+
+    .page-layout {
+        align-items: stretch;
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .sidebar {
+        flex: 1 1 auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

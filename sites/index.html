@@ -4,24 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>登入頁面</title>
+    <link rel="stylesheet" href="css/shared.css">
     <link rel="stylesheet" href="css/index.css">
     <script src="js/index.js"></script>
 </head>
 <body>
-    <h1>KevinFan的minecraft server</h1>
-    <p class="about-link"><a href="about.html">關於這個網站</a></p>
-    <form class="login-form">
-        <p>Login</p><br>
-        <input type="text" name="username" placeholder="Username" required><br>
-        <input type="password" name="password" placeholder="Password" required><br>
-        <button type="submit">Login</button>
-    </form>
-    <form class="register-form">
-        <p>Register</p><br>
-        <input type="text" name="new_username" placeholder="New Username" required minlength="3" maxlength="50"><br>
-        <input type="email" name="new_email" placeholder="Email" required><br>
-        <input type="password" name="new_password" placeholder="New Password" required minlength="8"><br>
-        <button type="submit">Register</button>
-    </form>
+    <header class="site-header">
+        <h1 class="site-header-title">KevinFan的minecraft server</h1>
+        <nav class="site-header-nav">
+            <a href="about.html">關於這個網站</a>
+        </nav>
+    </header>
+    <div class="page-layout">
+        <aside class="sidebar">
+            <a href="trade.html" class="sidebar-link">交易看板</a><br>
+            <a href="whitelist-review.html" class="sidebar-link">白名單審核</a><br>
+            <a href="map.html" class="sidebar-link">世界地圖</a>
+        </aside>
+        <main class="auth-container">
+            <form class="login-form">
+                <p>Login</p><br>
+                <input type="text" name="username" placeholder="Username" required><br>
+                <input type="password" name="password" placeholder="Password" required><br>
+                <button type="submit">Login</button>
+            </form>
+            <form class="register-form">
+                <p>Register</p><br>
+                <input type="text" name="new_username" placeholder="New Username" required minlength="3" maxlength="50"><br>
+                <input type="email" name="new_email" placeholder="Email" required><br>
+                <input type="password" name="new_password" placeholder="New Password" required minlength="8"><br>
+                <button type="submit">Register</button>
+            </form>
+        </main>
+    </div>
 </body>
 </html>
