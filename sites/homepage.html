@@ -8,17 +8,20 @@
     <link rel="stylesheet" href="css/homepage.css">
 </head>
 <body>
+    <header class="site-header">
+        <h1 class="site-header-title">伺服器玩家首頁</h1>
+        <nav class="site-header-nav">
+            <a href="about.html">關於這個網站</a>
+        </nav>
+        <button id="logout-btn">登出</button>
+    </header>
     <div class="page-layout">
         <aside class="sidebar">
             <a href="trade.html" class="sidebar-link">交易看板</a><br>
-            <a href="whitelist-review.html" class="sidebar-link">白名單審核</a><br>
+            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
             <a href="map.html" class="sidebar-link">世界地圖</a>
         </aside>
         <main class="homepage-container">
-            <header class="homepage-header">
-                <h1>伺服器玩家首頁</h1>
-                <button id="logout-btn">登出</button>
-            </header>
             <div id="server-status">查詢中...</div>
             <form id="whitelist-form">
                 <p>白名單申請</p>

@@ -305,3 +305,33 @@ _待填_
 
 **心得**
 _待填_
+
+---
+
+## 課程週次外 — 管理員/一般使用者區分 + 介紹頁 + 版面重構（使用者於 2026-12-16 要求）
+
+**完成清單**
+- [x] 區分管理員跟一般使用者：一般使用者看不到、也打不進白名單審核頁
+- [x] 新增一個介紹網站的公開頁面（`about.html`），登入前就能看
+- [x] 首頁加上獨立的 header，sidebar（左）跟好友/群組欄（右）改成貼齊視窗左右兩側
+
+**管理員權限的設計**：`models.py` 的 `User` 其實早就有一個 `role` 欄位（預設 `"player"`），只是從來沒有拿來做權限判斷。這次直接沿用這個欄位，不新增資料表：
+- 後端新增 `require_admin`（包著 `require_login`，多檢查 `current_user.role == "admin"`），掛到 `/api/whitelist-requests`（GET）跟 `/api/whitelist-requests/review`（POST）這兩條——白名單**申請**（`/api/whitelist-apply`）本來就是給一般玩家用的，不能跟著一起鎖住，只鎖「審核」相關的兩條。
+- 新增 `GET /api/me` 回傳 `{username, role}`，讓前端知道目前登入的人是不是管理員。
+- 手動把資料庫裡 Kevin 這個帳號的 `role` 改成 `"admin"`，其他帳號維持 `"player"`。
+- 前端兩層防呆：首頁的「白名單審核」連結，一般玩家會被 JS 直接移除（看不到入口）；就算直接打開 `whitelist-review.html` 的網址，頁面載入時也會先打 `/api/me` 確認身分，不是管理員就 alert 並導回首頁。但**真正擋住的是後端的 `require_admin`**，前端這兩層只是體驗上的提示——這跟 W14 一路強調的「後端才是真正防線」原則一致。
+
+**介紹頁**：新增 `sites/about.html`（+`about.css`），放在登入前就能看的公開頁面，說明這個網站是做什麼的、有哪些功能，底部有「立即登入/註冊」按鈕連回 `index.html`；`index.html` 也加了一個小連結連過去。這個頁面沒有 `auth-guard.js`，本來就不需要登入。
+
+**首頁版面重構**：原本 `<header>` 包在 `<main>` 裡面、整個 `.page-layout` 置中並限制最寬 960px。改成：
+- 新增一個獨立、跨滿整個視窗寬度的 `<header class="site-header">`（含標題、「關於這個網站」連結、登出按鈕），`position: sticky` 固定在頂端。
+- `.page-layout` 拿掉寬度限制（`width: min(100%,960px); margin:0 auto`），改成 `width:100%`，讓左側 sidebar、右側好友/群組欄真的貼齊視窗兩側（中間留一圈 `padding` 當呼吸空間，不是完全 0 間距）。
+
+**本週 Web 概念**
+**角色型授權（Role-Based Access Control）**：W14 的 `require_login` 只分「有沒有登入」兩種狀態，這次的 `require_admin` 是在這之上再分一層「登入的人裡面，誰是管理員」。實作上刻意讓 `require_admin` 直接包著 `require_login`（`Depends(require_login)` 當作 `require_admin` 的參數），而不是重新寫一次「查 cookie、查 session」的邏輯——這樣兩層檢查共用同一套身分驗證結果，只是多加一個角色比對，避免同樣的邏輯寫兩遍。
+
+**除錯紀錄**
+- 幫 `whitelist-review.js` 的 `loadReviewRequests()` 順便修了一個潛在 bug：原本收到非 200 的回應時（例如現在新增的 403），程式碼會直接把錯誤物件 `{"error": "..."}` 當成陣列呼叫 `.slice()`，在瀏覽器 console 丟出未攔截的例外，畫面卻不會顯示任何錯誤訊息（因為例外發生在 try/catch 區塊外面）。現在改成先檢查 `response.ok`，不是 200 就丟到 catch 區塊統一顯示「無法載入白名單申請，請重新整理頁面」。這個 bug 原本不會被觸發（因為過去唯一的失敗情況是 401，已經被處理掉了），是這次新增 403 情況後才會真的發生，所以在加 403 的同時一起修掉。
+
+**心得**
+_待填_

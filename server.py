@@ -67,6 +67,18 @@ def require_login(
 
     return user
 
+
+def require_admin(current_user: models.User = Depends(require_login)) -> models.User:
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="需要管理員權限")
+    return current_user
+
+
+@app.get("/api/me")
+def get_me(current_user: models.User = Depends(require_login)):
+    return {"username": current_user.username, "role": current_user.role}
+
+
 @app.post("/api/register")
 def register_user(
     user: schemas.UserCreate,
@@ -593,7 +605,7 @@ def create_trade_post(
 
 
 @app.get("/api/whitelist-requests")
-def get_whitelist_requests(current_user: models.User = Depends(require_login)):
+def get_whitelist_requests(current_user: models.User = Depends(require_admin)):
     requests_path = os.path.join("data", "whitelist_requests.json")
     if not os.path.exists(requests_path):
         return []
@@ -616,7 +628,7 @@ def get_whitelist_requests(current_user: models.User = Depends(require_login)):
 @app.post("/api/whitelist-requests/review")
 def review_whitelist_request(
     review: schemas.WhitelistReview,
-    current_user: models.User = Depends(require_login),
+    current_user: models.User = Depends(require_admin),
 ):
     if review.status not in ("approved", "rejected"):
         return JSONResponse(

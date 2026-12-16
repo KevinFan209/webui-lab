@@ -41,10 +41,11 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 | `/api/register` | POST | - | 註冊 |
 | `/api/login` | POST | - | 登入，成功會發 session cookie |
 | `/api/logout` | POST | - | 登出，刪除資料庫裡的 session 並清 cookie |
+| `/api/me` | GET | ✅ | 回傳目前登入使用者的 username/role（前端用來判斷要不要顯示管理員功能） |
 | `/api/status` | GET | ✅ | 查 Minecraft 伺服器狀態 |
-| `/api/whitelist-apply` | POST | ✅ | 送出白名單申請 |
-| `/api/whitelist-requests` | GET | ✅ | 列出待審申請（供審核頁用） |
-| `/api/whitelist-requests/review` | POST | ✅ | 核准/拒絕申請 |
+| `/api/whitelist-apply` | POST | ✅ | 送出白名單申請（一般玩家就能用） |
+| `/api/whitelist-requests` | GET | ✅（限管理員） | 列出待審申請（供審核頁用） |
+| `/api/whitelist-requests/review` | POST | ✅（限管理員） | 核准/拒絕申請 |
 | `/api/chat` | GET / POST | ✅ | 全站聊天室讀取/發言 |
 | `/api/friends`、`/api/friends/add` | GET / POST | ✅ | 好友列表/加好友 |
 | `/api/friends/{friend_username}/messages` | GET / POST | ✅ | 跟特定好友的私訊（會檢查雙方真的是好友） |
@@ -77,7 +78,7 @@ Mac mini 的 BlueMap（3D地圖，`http://192.168.0.109:8100`）原本僅限內�
 
 選 session 不選 JWT 的理由：(1) 這學期課程把兩者當成不同主題教，刻意跟既有的「查資料庫」設計風格一致；(2) session 登出是真的登出——資料庫那筆紀錄被刪掉後，舊 cookie 立刻失效，不需要額外做 JWT 的 blocklist 機制。
 
-**管理員角色的決定**：這個專案**沒有**做獨立的管理員角色/登入。白名單審核頁開放給任何登入的使用者操作。理由：這是一個小型、邀請制的私人 Minecraft 伺服器社群（不是公開營運的商業服務），能登入站台的人本來就是認識的朋友，信任模型跟公開電商網站的「陌生使用者 vs 管理員」不一樣；為這個規模刻意做一套角色權限系統，複雜度大於實際需要的保護。也**不**串接 Mac mini 既有 `panel/` 的 auth——`panel/` 裡有 RCON console、世界管理等高危操作，這個公開網站從頭到尾都刻意跟它分開（見上方「模組劃分」）。
+**管理員角色的決定（W14 原始決定，課程週次外追加改成有角色區分）**：W14 當時的決定是**不**做獨立管理員角色，任何登入的使用者都能用白名單審核頁，理由是這是小型、邀請制的私人社群，信任模型跟公開電商網站不一樣。後來使用者實際要求要區分管理員跟一般玩家（一般玩家不該看到、也不該打得進審核頁），所以改成輕量級的角色區分：沿用 `models.py` 的 `User.role` 欄位（本來就存在但沒用到），後端新增 `require_admin` dependency 檢查 `role == "admin"`，掛在 `/api/whitelist-requests`（GET/review）這兩條路由上；手動把管理員本人的帳號 `role` 改成 `"admin"`，其他帳號維持預設的 `"player"`，沒有做註冊時選角色、沒有管理員指派介面——新增管理員目前還是要手動改資料庫，這個專案的規模（一人管理）暫時不需要更複雜的角色管理介面。也**仍然不**串接 Mac mini 既有 `panel/` 的 auth——`panel/` 裡有 RCON console、世界管理等高危操作，這個公開網站從頭到尾都刻意跟它分開（見上方「模組劃分」）。
 
 ## 部署方式
 延續 W03 已完成的架構：本機用 `uvicorn server:app --host 0.0.0.0 --port 7777` 開發測試；正式對外展示時設定 `ROOT_PATH` 環境變數，透過 IIS reverse proxy 掛到 `https://demo.wke.csie.ncnu.edu.tw/s112213070/`。

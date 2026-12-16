@@ -1,3 +1,22 @@
+async function ensureAdminAccess() {
+    try {
+        const response = await fetch("/api/me");
+        if (redirectToLoginIfUnauthorized(response)) {
+            return false;
+        }
+        const data = await response.json();
+        if (!response.ok || data.role !== "admin") {
+            alert("只有管理員能使用白名單審核頁");
+            window.location.href = "homepage.html";
+            return false;
+        }
+        return true;
+    } catch (error) {
+        console.error("無法確認管理員權限", error);
+        return true;
+    }
+}
+
 async function loadReviewRequests() {
     const reviewList = document.getElementById("review-list");
     let requests;
@@ -7,7 +26,11 @@ async function loadReviewRequests() {
         if (redirectToLoginIfUnauthorized(response)) {
             return;
         }
-        requests = await response.json();
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "無法載入白名單申請");
+        }
+        requests = data;
     } catch (error) {
         reviewList.innerHTML = "";
         const errorItem = document.createElement("li");
@@ -81,4 +104,10 @@ async function submitReview(index, status) {
     }
 }
 
-document.addEventListener("DOMContentLoaded", loadReviewRequests);
+document.addEventListener("DOMContentLoaded", async function () {
+    const isAdmin = await ensureAdminAccess();
+    if (!isAdmin) {
+        return;
+    }
+    loadReviewRequests();
+});

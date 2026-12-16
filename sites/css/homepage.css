@@ -22,7 +22,7 @@ body {
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
-    padding: 64px 24px;
+    padding: 0;
     color: var(--color-text);
     background:
         radial-gradient(ellipse at 16% 16%, rgba(86, 142, 73, 0.25), transparent 34%),
@@ -30,11 +30,47 @@ body {
         linear-gradient(145deg, #101913 0%, #17251d 52%, #101a17 100%);
 }
 
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface);
+    backdrop-filter: blur(14px);
+}
+
+.site-header-title {
+    margin: 0;
+    color: #f0f6eb;
+    font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.site-header-nav {
+    flex: 1;
+}
+
+.site-header-nav a {
+    color: var(--color-muted);
+    text-decoration: none;
+    font-weight: 650;
+}
+
+.site-header-nav a:hover {
+    color: var(--color-text);
+}
+
 .page-layout {
     display: flex;
     gap: 24px;
-    width: min(100%, 960px);
-    margin: 0 auto;
+    width: 100%;
+    padding: 32px;
     align-items: flex-start;
 }
 
@@ -209,35 +245,6 @@ body {
     background: var(--color-surface);
 }
 
-.homepage-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 4px;
-}
-
-h1 {
-    margin: 0;
-    color: #f0f6eb;
-    font-size: clamp(2rem, 5vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1.12;
-    text-shadow: 0 6px 32px rgba(134, 213, 105, 0.18);
-}
-
-h1::before {
-    display: block;
-    margin-bottom: 16px;
-    color: var(--color-accent);
-    content: "BLOCK BY BLOCK · ADVENTURE AWAITS";
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-shadow: none;
-}
-
 #server-status,
 #whitelist-form,
 #chat-box {
@@ -386,13 +393,20 @@ h1::before {
 }
 
 @media (max-width: 680px) {
-    body {
-        padding: 48px 20px;
+    .site-header {
+        flex-wrap: wrap;
+        padding: 14px 20px;
+    }
+
+    .site-header-nav {
+        order: 1;
+        flex: 1 1 100%;
     }
 
     .page-layout {
         align-items: stretch;
         flex-direction: column;
+        padding: 20px;
     }
 
     .sidebar {
@@ -402,20 +416,6 @@ h1::before {
     .right-panel {
         flex: 1 1 auto;
         width: 100%;
-    }
-
-    .homepage-header {
-        align-items: center;
-        margin-bottom: 0;
-    }
-
-    h1 {
-        font-size: clamp(1.7rem, 7vw, 2.5rem);
-    }
-
-    h1::before {
-        margin-bottom: 12px;
-        font-size: 0.6rem;
     }
 
     #server-status,

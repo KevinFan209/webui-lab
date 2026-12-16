@@ -11,7 +11,9 @@ Web Programming 課程實作專案——「Minecraft 伺服器玩家入口網站
 |---|---|---|
 | 註冊 / 登入 / 登出 | - | bcrypt 雜湊密碼，登入後發 httponly session cookie |
 | 伺服器即時狀態查詢 | ✅ | 用 `mcstatus` 查 Minecraft Server List Ping |
-| 白名單申請 / 審核頁 | ✅ | 申請存 `data/whitelist_requests.json`；審核頁可核准/拒絕 |
+| 白名單申請 | ✅ | 申請存 `data/whitelist_requests.json` |
+| 白名單審核頁 | ✅（限管理員） | 可核准/拒絕；一般玩家看不到入口，後端也會擋（403） |
+| 關於這個網站 | - | 登入前的公開介紹頁（`about.html`） |
 | 聊天室 | ✅ | 全站公開聊天室，定時 polling，不連遊戲內聊天 |
 | 好友系統 + 好友私訊 | ✅ | 加好友（雙向）、好友列表，可跟個別好友私訊（會驗證雙方真的是好友） |
 | 群組系統 + 群組聊天室 | ✅ | 建立群組、加入群組、群組列表，各群組有自己的聊天室（會驗證發言者真的是成員） |
@@ -29,9 +31,10 @@ Web Programming 課程實作專案——「Minecraft 伺服器玩家入口網站
 ├─ database.py          # MySQL 連線設定（DATABASE_URL 環境變數）
 ├─ sites/               # 實際被 serve 的網站內容
 │  ├─ index.html         # 登入/註冊頁
-│  ├─ homepage.html      # 登入後首頁：狀態查詢、白名單申請、聊天室、好友/群組側欄
+│  ├─ about.html         # 登入前的公開介紹頁
+│  ├─ homepage.html      # 登入後首頁：全站 header、狀態查詢、白名單申請、聊天室、好友/群組側欄（貼齊左右兩側）
 │  ├─ trade.html         # 交易看板
-│  ├─ whitelist-review.html  # 白名單審核頁
+│  ├─ whitelist-review.html  # 白名單審核頁（限管理員，role="admin"）
 │  ├─ map.html           # 世界地圖（iframe 嵌入 /map proxy）
 │  ├─ css/ , js/         # 對應的樣式與前端邏輯
 ├─ data/                # 白名單申請紀錄（執行時自動產生，不進git）
@@ -57,6 +60,15 @@ pip install -r requirements.txt
 uvicorn server:app --host 0.0.0.0 --port 7777
 ```
 啟動後於瀏覽器開啟 `http://127.0.0.1:7777`，API 文件在 `http://127.0.0.1:7777/api/docs`。
+
+新註冊的帳號預設都是一般玩家（`role="player"`），沒有管理員註冊介面；要讓某個帳號變成管理員（能用白名單審核頁），目前要手動在資料庫把該帳號的 `role` 改成 `"admin"`：
+```python
+import database, models
+db = database.SessionLocal()
+user = db.query(models.User).filter(models.User.username == "你的帳號").first()
+user.role = "admin"
+db.commit()
+```
 
 ## 公開部署（助教登記用）
 
