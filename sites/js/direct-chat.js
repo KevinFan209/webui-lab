@@ -7,28 +7,28 @@ function targetToUrl(target) {
     return `/api/groups/${target.id}/messages`;
 }
 
-function highlightSelected(listItem) {
-    document.querySelectorAll(".friends-list li, .groups-list li").forEach(function (li) {
-        li.classList.remove("chat-target-active");
-    });
-    if (listItem) {
-        listItem.classList.add("chat-target-active");
-    }
+function showContactsList() {
+    document.getElementById("contacts-section").hidden = false;
+    document.getElementById("direct-chat-box").hidden = true;
+    chatTarget = null;
 }
 
-function openFriendChat(username, listItem) {
+function showChatView() {
+    document.getElementById("contacts-section").hidden = true;
+    document.getElementById("direct-chat-box").hidden = false;
+}
+
+function openFriendChat(username) {
     chatTarget = { type: "friend", username: username };
-    highlightSelected(listItem);
+    showChatView();
     document.getElementById("direct-chat-title").textContent = `與 ${username} 的私訊`;
-    document.getElementById("direct-chat-form").hidden = false;
     loadDirectMessages();
 }
 
-function openGroupChat(groupId, groupName, listItem) {
+function openGroupChat(groupId, groupName) {
     chatTarget = { type: "group", id: groupId, name: groupName };
-    highlightSelected(listItem);
+    showChatView();
     document.getElementById("direct-chat-title").textContent = `${groupName}（群組聊天室）`;
-    document.getElementById("direct-chat-form").hidden = false;
     loadDirectMessages();
 }
 
@@ -62,12 +62,30 @@ async function loadDirectMessages() {
     }
 }
 
+function switchContactsTab(tabName) {
+    document.querySelectorAll(".contacts-tab").forEach(function (tabButton) {
+        tabButton.classList.toggle("active", tabButton.dataset.tab === tabName);
+    });
+    document.getElementById("friends-tab-panel").hidden = tabName !== "friends";
+    document.getElementById("groups-tab-panel").hidden = tabName !== "groups";
+}
+
 document.addEventListener("DOMContentLoaded", function () {
     setInterval(function () {
         if (chatTarget) {
             loadDirectMessages();
         }
     }, 3000);
+
+    document.querySelectorAll(".contacts-tab").forEach(function (tabButton) {
+        tabButton.addEventListener("click", function () {
+            switchContactsTab(tabButton.dataset.tab);
+        });
+    });
+
+    document.getElementById("direct-chat-back-btn").addEventListener("click", function () {
+        showContactsList();
+    });
 
     const directChatForm = document.getElementById("direct-chat-form");
     directChatForm.addEventListener("submit", async function (event) {

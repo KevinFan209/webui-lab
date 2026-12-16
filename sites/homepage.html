@@ -41,34 +41,39 @@
                     <button type="submit">送出</button>
                 </form>
             </div>
-            <div id="direct-chat-box">
-                <p id="direct-chat-title" class="chat-box-title">點選右側的好友或群組開始聊天</p>
-                <div id="direct-chat-messages"></div>
-                <form id="direct-chat-form" hidden>
-                    <input type="text" name="message" placeholder="輸入訊息" required maxlength="500">
-                    <button type="submit">送出</button>
-                </form>
-            </div>
         </main>
         <aside class="right-panel">
-            <section class="panel-section">
-                <h2 class="panel-section-title">好友列表</h2>
-                <ul id="friends-list" class="friends-list"></ul>
-                <form id="add-friend-form">
-                    <input type="text" name="friend_username" placeholder="輸入使用者名稱" required>
-                    <button type="submit">加好友</button>
-                </form>
+            <section class="panel-section" id="contacts-section">
+                <div class="contacts-tabs">
+                    <button type="button" class="contacts-tab active" data-tab="friends">好友</button>
+                    <button type="button" class="contacts-tab" data-tab="groups">群組</button>
+                </div>
+                <div class="contacts-tab-panel" id="friends-tab-panel">
+                    <ul id="friends-list" class="friends-list"></ul>
+                    <form id="add-friend-form">
+                        <input type="text" name="friend_username" placeholder="輸入使用者名稱" required>
+                        <button type="submit">加好友</button>
+                    </form>
+                </div>
+                <div class="contacts-tab-panel" id="groups-tab-panel" hidden>
+                    <ul id="groups-list" class="groups-list"></ul>
+                    <form id="create-group-form">
+                        <input type="text" name="group_name" placeholder="新群組名稱" required>
+                        <button type="submit">建立群組</button>
+                    </form>
+                    <form id="join-group-form">
+                        <input type="text" name="group_name" placeholder="輸入群組名稱" required>
+                        <button type="submit">加入群組</button>
+                    </form>
+                </div>
             </section>
-            <section class="panel-section">
-                <h2 class="panel-section-title">群組列表</h2>
-                <ul id="groups-list" class="groups-list"></ul>
-                <form id="create-group-form">
-                    <input type="text" name="group_name" placeholder="新群組名稱" required>
-                    <button type="submit">建立群組</button>
-                </form>
-                <form id="join-group-form">
-                    <input type="text" name="group_name" placeholder="輸入群組名稱" required>
-                    <button type="submit">加入群組</button>
+            <section class="panel-section" id="direct-chat-box" hidden>
+                <button type="button" id="direct-chat-back-btn">← 返回</button>
+                <p id="direct-chat-title" class="chat-box-title"></p>
+                <div id="direct-chat-messages"></div>
+                <form id="direct-chat-form">
+                    <input type="text" name="message" placeholder="輸入訊息" required maxlength="500">
+                    <button type="submit">送出</button>
                 </form>
             </section>
         </aside>

@@ -14,7 +14,7 @@ async function loadGroups() {
             groupItem.textContent = group.name;
             groupItem.classList.add("clickable-list-item");
             groupItem.addEventListener("click", function () {
-                openGroupChat(group.id, group.name, groupItem);
+                openGroupChat(group.id, group.name);
             });
             groupsList.append(groupItem);
         });

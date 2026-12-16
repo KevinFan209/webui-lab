@@ -14,7 +14,7 @@ async function loadFriends() {
             friendItem.textContent = friend.username;
             friendItem.classList.add("clickable-list-item");
             friendItem.addEventListener("click", function () {
-                openFriendChat(friend.username, friendItem);
+                openFriendChat(friend.username);
             });
             friendsList.append(friendItem);
         });

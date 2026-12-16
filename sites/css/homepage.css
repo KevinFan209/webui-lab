@@ -91,18 +91,66 @@ body {
     background: rgba(165, 232, 135, 0.1);
 }
 
-.chat-target-active {
-    color: #142211 !important;
-    background: var(--color-accent) !important;
-    font-weight: 700;
+.contacts-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.contacts-tab {
+    flex: 1;
+    min-height: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-muted);
+    background: rgba(9, 17, 12, 0.48);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.contacts-tab:hover {
+    color: var(--color-text);
+}
+
+.contacts-tab.active {
+    color: #142211;
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+}
+
+.contacts-tab-panel[hidden] {
+    display: none;
+}
+
+#direct-chat-back-btn {
+    min-height: 36px;
+    margin-bottom: 14px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-text);
+    background: rgba(24, 37, 31, 0.55);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    transition: border-color 160ms ease, background 160ms ease;
+}
+
+#direct-chat-back-btn:hover {
+    border-color: var(--color-accent);
+    background: rgba(33, 49, 40, 0.9);
 }
 
 #add-friend-form input,
 #create-group-form input,
 #join-group-form input,
+#direct-chat-form input,
 #add-friend-form button,
 #create-group-form button,
-#join-group-form button {
+#join-group-form button,
+#direct-chat-form button {
     width: 100%;
     min-height: 42px;
     border-radius: 10px;
@@ -111,7 +159,8 @@ body {
 
 #add-friend-form input,
 #create-group-form input,
-#join-group-form input {
+#join-group-form input,
+#direct-chat-form input {
     margin-bottom: 10px;
     padding: 8px 12px;
     border: 1px solid var(--color-border);
@@ -122,19 +171,22 @@ body {
 
 #add-friend-form input:focus,
 #create-group-form input:focus,
-#join-group-form input:focus {
+#join-group-form input:focus,
+#direct-chat-form input:focus {
     border-color: var(--color-accent);
 }
 
 #add-friend-form input::placeholder,
 #create-group-form input::placeholder,
-#join-group-form input::placeholder {
+#join-group-form input::placeholder,
+#direct-chat-form input::placeholder {
     color: var(--color-muted);
 }
 
 #add-friend-form button,
 #create-group-form button,
-#join-group-form button {
+#join-group-form button,
+#direct-chat-form button {
     padding: 8px 12px;
     border: 0;
     color: #142211;
@@ -155,13 +207,6 @@ body {
     border: 1px solid var(--color-border);
     border-radius: 20px;
     background: var(--color-surface);
-}
-
-.panel-section-title {
-    margin: 0 0 12px;
-    color: var(--color-text);
-    font-size: 1.1rem;
-    font-weight: 700;
 }
 
 .homepage-header {
@@ -195,8 +240,7 @@ h1::before {
 
 #server-status,
 #whitelist-form,
-#chat-box,
-#direct-chat-box {
+#chat-box {
     position: relative;
     padding: 30px;
     overflow: hidden;
@@ -211,8 +255,7 @@ h1::before {
 
 #server-status::before,
 #whitelist-form::before,
-#chat-box::before,
-#direct-chat-box::before {
+#chat-box::before {
     position: absolute;
     top: 0;
     right: 0;
@@ -257,8 +300,7 @@ h1::before {
 }
 
 #whitelist-form input,
-#chat-form input,
-#direct-chat-form input {
+#chat-form input {
     display: block;
     width: 100%;
     min-height: 52px;
@@ -274,22 +316,19 @@ h1::before {
 }
 
 #whitelist-form input::placeholder,
-#chat-form input::placeholder,
-#direct-chat-form input::placeholder {
+#chat-form input::placeholder {
     color: #8e9d90;
 }
 
 #whitelist-form input:focus,
-#chat-form input:focus,
-#direct-chat-form input:focus {
+#chat-form input:focus {
     border-color: var(--color-accent);
     background: rgba(9, 17, 12, 0.7);
     box-shadow: 0 0 0 4px rgba(165, 232, 135, 0.12);
 }
 
 #whitelist-form button,
-#chat-form button,
-#direct-chat-form button {
+#chat-form button {
     width: 100%;
     min-height: 52px;
     margin-top: 6px;
@@ -305,22 +344,19 @@ h1::before {
 }
 
 #whitelist-form button:hover,
-#chat-form button:hover,
-#direct-chat-form button:hover {
+#chat-form button:hover {
     transform: translateY(-2px);
     filter: brightness(1.07);
     box-shadow: 0 12px 26px rgba(117, 201, 87, 0.28);
 }
 
 #whitelist-form button:active,
-#chat-form button:active,
-#direct-chat-form button:active {
+#chat-form button:active {
     transform: translateY(0);
 }
 
 #whitelist-form button:focus-visible,
-#chat-form button:focus-visible,
-#direct-chat-form button:focus-visible {
+#chat-form button:focus-visible {
     outline: 3px solid #e5ffd7;
     outline-offset: 3px;
 }
@@ -384,8 +420,7 @@ h1::before {
 
     #server-status,
     #whitelist-form,
-    #chat-box,
-    #direct-chat-box {
+    #chat-box {
         padding: 28px;
     }
 }
