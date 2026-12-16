@@ -23,7 +23,21 @@
             <a href="map.html" class="sidebar-link">世界地圖</a>
         </aside>
         <main class="review-container">
-            <ul id="review-list"></ul>
+            <p class="review-board-hint">拖曳卡片到其他欄位即可變更審核狀態</p>
+            <div class="review-board">
+                <section class="review-column" data-status="pending">
+                    <h2 class="review-column-title">待審核</h2>
+                    <ul class="review-column-list" id="review-list-pending"></ul>
+                </section>
+                <section class="review-column" data-status="approved">
+                    <h2 class="review-column-title">已核准</h2>
+                    <ul class="review-column-list" id="review-list-approved"></ul>
+                </section>
+                <section class="review-column" data-status="rejected">
+                    <h2 class="review-column-title">已拒絕</h2>
+                    <ul class="review-column-list" id="review-list-rejected"></ul>
+                </section>
+            </div>
         </main>
     </div>
     <script src="js/logout.js"></script>

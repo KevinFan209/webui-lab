@@ -46,7 +46,7 @@ https://demo.wke.csie.ncnu.edu.tw/s112213070/
 | `/api/status` | GET | ✅ | 查 Minecraft 伺服器狀態，連同線上玩家名單（名稱+UUID，來自 `players.sample`）一起回傳 |
 | `/api/whitelist-apply` | POST | ✅ | 送出白名單申請（一般玩家就能用） |
 | `/api/whitelist-requests` | GET | ✅（限管理員） | 列出待審申請（供審核頁用） |
-| `/api/whitelist-requests/review` | POST | ✅（限管理員） | 核准/拒絕申請 |
+| `/api/whitelist-requests/review` | POST | ✅（限管理員） | 變更申請狀態（pending/approved/rejected，審核看板拖曳卡片用） |
 | `/api/chat` | GET / POST | ✅ | 全站聊天室讀取/發言 |
 | `/api/friends`、`/api/friends/add` | GET / POST | ✅ | 好友列表/加好友 |
 | `/api/friends/map-locations` | GET | ✅ | 查詢已綁定 Minecraft 名稱的好友，目前在 BlueMap 地圖上的即時座標 |
