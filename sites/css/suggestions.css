@@ -1,0 +1,161 @@
+.suggestions-container {
+    display: grid;
+    gap: 20px;
+    max-width: 43.75rem;
+    width: 100%;
+    margin: 0 auto;
+}
+
+#suggestion-form {
+    display: grid;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+}
+
+#suggestion-form p {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+#suggestion-form input,
+#suggestion-form textarea {
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    outline: none;
+    color: var(--color-text);
+    background: rgba(9, 17, 12, 0.48);
+    font: inherit;
+    resize: vertical;
+}
+
+#suggestion-form input:focus,
+#suggestion-form textarea:focus {
+    border-color: var(--color-accent);
+}
+
+#suggestion-form input::placeholder,
+#suggestion-form textarea::placeholder {
+    color: var(--color-muted);
+}
+
+#suggestion-form button {
+    min-height: 48px;
+    border: 0;
+    border-radius: 11px;
+    color: #142211;
+    background: linear-gradient(135deg, #b1f192, var(--color-accent-strong));
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+}
+
+#suggestion-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#suggestion-list li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.suggestion-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.suggestion-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 750;
+}
+
+.suggestion-status-badge {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.suggestion-status-badge[data-status="open"] {
+    color: #142211;
+    background: var(--color-accent);
+}
+
+.suggestion-status-badge[data-status="accepted"] {
+    color: #0d2414;
+    background: #8fd9ad;
+}
+
+.suggestion-status-badge[data-status="rejected"] {
+    color: #2b0f0f;
+    background: #e59a9a;
+}
+
+.suggestion-content {
+    grid-column: 1 / -1;
+    white-space: pre-wrap;
+}
+
+.suggestion-meta {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.suggestion-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.suggestion-vote-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    color: var(--color-text);
+    background: rgba(24, 37, 31, 0.55);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+}
+
+.suggestion-vote-btn[data-voted="true"] {
+    color: #142211;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.suggestion-status-select {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    background: rgba(9, 17, 12, 0.48);
+    font: inherit;
+}
+
+@media (max-width: 680px) {
+    .suggestions-container {
+        margin: 0;
+    }
+}

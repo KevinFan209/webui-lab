@@ -101,3 +101,22 @@ class Announcement(Base):
     content = Column(Text, nullable=False)
     author_username = Column(String(50), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Suggestion(Base):
+    __tablename__ = "suggestions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String(50), nullable=False)
+    title = Column(String(100), nullable=False)
+    content = Column(Text, nullable=False)
+    status = Column(String(20), default="open")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class SuggestionVote(Base):
+    __tablename__ = "suggestion_votes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    suggestion_id = Column(Integer, ForeignKey("suggestions.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)

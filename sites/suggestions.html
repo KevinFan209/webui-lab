@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <script src="js/auth-guard.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>意見箱</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/suggestions.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 class="site-header-title">玩家意見箱</h1>
+        <button id="logout-btn">登出</button>
+    </header>
+    <div class="page-layout">
+        <aside class="sidebar">
+            <a href="trade.html" class="sidebar-link">交易看板</a><br>
+            <a href="announcements.html" class="sidebar-link">公告欄</a><br>
+            <a href="suggestions.html" class="sidebar-link">意見箱</a><br>
+            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
+            <a href="map.html" class="sidebar-link">世界地圖</a><br>
+            <a href="homepage.html" class="sidebar-link sidebar-back-link">首頁</a>
+        </aside>
+        <main class="suggestions-container">
+            <form id="suggestion-form">
+                <p>提出新的意見</p>
+                <input type="text" name="title" placeholder="標題" required maxlength="100"><br>
+                <textarea name="content" placeholder="內容" required rows="4"></textarea><br>
+                <button type="submit">送出</button>
+            </form>
+            <ul id="suggestion-list"></ul>
+        </main>
+    </div>
+    <script src="js/logout.js"></script>
+    <script src="js/sidebar-admin.js"></script>
+    <script src="js/sidebar-active.js"></script>
+    <script src="js/suggestions.js"></script>
+</body>
+</html>

@@ -59,3 +59,12 @@ class DirectMessageCreate(BaseModel):
 class AnnouncementCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     content: str = Field(min_length=1)
+
+
+class SuggestionCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    content: str = Field(min_length=1)
+
+
+class SuggestionStatusUpdate(BaseModel):
+    status: str

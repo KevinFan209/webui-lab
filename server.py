@@ -798,6 +798,129 @@ def delete_announcement(
     return {"message": "公告已刪除"}
 
 
+@app.get("/api/suggestions")
+def get_suggestions(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    suggestions = (
+        db.query(models.Suggestion)
+        .order_by(models.Suggestion.created_at.desc(), models.Suggestion.id.desc())
+        .limit(100)
+        .all()
+    )
+
+    suggestion_ids = [suggestion.id for suggestion in suggestions]
+    votes = (
+        db.query(models.SuggestionVote)
+        .filter(models.SuggestionVote.suggestion_id.in_(suggestion_ids))
+        .all()
+    )
+    vote_counts: dict[int, int] = {}
+    voted_suggestion_ids: set[int] = set()
+    for vote in votes:
+        vote_counts[vote.suggestion_id] = vote_counts.get(vote.suggestion_id, 0) + 1
+        if vote.user_id == current_user.id:
+            voted_suggestion_ids.add(vote.suggestion_id)
+
+    return [
+        {
+            "id": suggestion.id,
+            "username": suggestion.username,
+            "title": suggestion.title,
+            "content": suggestion.content,
+            "status": suggestion.status,
+            "created_at": suggestion.created_at.isoformat(),
+            "vote_count": vote_counts.get(suggestion.id, 0),
+            "voted_by_me": suggestion.id in voted_suggestion_ids,
+        }
+        for suggestion in suggestions
+    ]
+
+
+@app.post("/api/suggestions")
+def create_suggestion(
+    suggestion: schemas.SuggestionCreate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    title = suggestion.title.strip()
+    content = suggestion.content.strip()
+    if not title or not content:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "標題與內容都不能是空的"},
+        )
+
+    new_suggestion = models.Suggestion(
+        username=current_user.username,
+        title=title,
+        content=content,
+    )
+    db.add(new_suggestion)
+    db.commit()
+    return {"message": "提案已送出"}
+
+
+@app.post("/api/suggestions/{suggestion_id}/vote")
+def toggle_suggestion_vote(
+    suggestion_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    suggestion = (
+        db.query(models.Suggestion)
+        .filter(models.Suggestion.id == suggestion_id)
+        .first()
+    )
+    if suggestion is None:
+        raise HTTPException(status_code=404, detail="找不到提案")
+
+    existing_vote = (
+        db.query(models.SuggestionVote)
+        .filter(
+            models.SuggestionVote.suggestion_id == suggestion_id,
+            models.SuggestionVote.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if existing_vote is not None:
+        db.delete(existing_vote)
+        db.commit()
+        return {"message": "已取消投票", "voted": False}
+
+    db.add(models.SuggestionVote(suggestion_id=suggestion_id, user_id=current_user.id))
+    db.commit()
+    return {"message": "已投票", "voted": True}
+
+
+@app.post("/api/suggestions/{suggestion_id}/status")
+def update_suggestion_status(
+    suggestion_id: int,
+    status_update: schemas.SuggestionStatusUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    if status_update.status not in ("open", "accepted", "rejected"):
+        return JSONResponse(
+            status_code=400,
+            content={"error": "狀態只能是 open、accepted 或 rejected"},
+        )
+
+    suggestion = (
+        db.query(models.Suggestion)
+        .filter(models.Suggestion.id == suggestion_id)
+        .first()
+    )
+    if suggestion is None:
+        raise HTTPException(status_code=404, detail="找不到提案")
+
+    suggestion.status = status_update.status
+    db.commit()
+    return {"message": "狀態已更新"}
+
+
 @app.get("/map")
 async def proxy_bluemap_root(current_user: models.User = Depends(require_login)):
     return RedirectResponse(url="/map/")
