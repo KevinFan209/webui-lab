@@ -732,6 +732,72 @@ def review_whitelist_request(
     return {"message": "審核結果已更新"}
 
 
+@app.get("/api/announcements")
+def get_announcements(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    announcements = (
+        db.query(models.Announcement)
+        .order_by(models.Announcement.created_at.desc(), models.Announcement.id.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "id": announcement.id,
+            "title": announcement.title,
+            "content": announcement.content,
+            "author_username": announcement.author_username,
+            "created_at": announcement.created_at.isoformat(),
+        }
+        for announcement in announcements
+    ]
+
+
+@app.post("/api/announcements")
+def create_announcement(
+    announcement: schemas.AnnouncementCreate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    title = announcement.title.strip()
+    content = announcement.content.strip()
+    if not title or not content:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "標題與內容都不能是空的"},
+        )
+
+    new_announcement = models.Announcement(
+        title=title,
+        content=content,
+        author_username=current_user.username,
+    )
+    db.add(new_announcement)
+    db.commit()
+    return {"message": "公告已發佈"}
+
+
+@app.delete("/api/announcements/{announcement_id}")
+def delete_announcement(
+    announcement_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    announcement = (
+        db.query(models.Announcement)
+        .filter(models.Announcement.id == announcement_id)
+        .first()
+    )
+    if announcement is None:
+        raise HTTPException(status_code=404, detail="找不到公告")
+
+    db.delete(announcement)
+    db.commit()
+    return {"message": "公告已刪除"}
+
+
 @app.get("/map")
 async def proxy_bluemap_root(current_user: models.User = Depends(require_login)):
     return RedirectResponse(url="/map/")

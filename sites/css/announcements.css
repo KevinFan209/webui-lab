@@ -1,0 +1,111 @@
+.announcements-container {
+    display: grid;
+    gap: 20px;
+    max-width: 43.75rem;
+    width: 100%;
+    margin: 0 auto;
+}
+
+#announcement-form {
+    display: grid;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+}
+
+#announcement-form p {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+#announcement-form input,
+#announcement-form textarea {
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    outline: none;
+    color: var(--color-text);
+    background: rgba(9, 17, 12, 0.48);
+    font: inherit;
+    resize: vertical;
+}
+
+#announcement-form input:focus,
+#announcement-form textarea:focus {
+    border-color: var(--color-accent);
+}
+
+#announcement-form input::placeholder,
+#announcement-form textarea::placeholder {
+    color: var(--color-muted);
+}
+
+#announcement-form button {
+    min-height: 48px;
+    border: 0;
+    border-radius: 11px;
+    color: #142211;
+    background: linear-gradient(135deg, #b1f192, var(--color-accent-strong));
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+}
+
+#announcement-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#announcement-list li {
+    display: grid;
+    gap: 6px;
+    padding: 16px 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.announcement-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 750;
+}
+
+.announcement-content {
+    white-space: pre-wrap;
+}
+
+.announcement-meta {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.announcement-delete-btn {
+    justify-self: start;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    background: rgba(24, 37, 31, 0.55);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.announcement-delete-btn:hover {
+    border-color: var(--color-accent);
+}
+
+@media (max-width: 680px) {
+    .announcements-container {
+        margin: 0;
+    }
+}

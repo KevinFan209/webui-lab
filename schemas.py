@@ -54,3 +54,8 @@ class GroupMessageCreate(BaseModel):
 
 class DirectMessageCreate(BaseModel):
     message: str = Field(max_length=500)
+
+
+class AnnouncementCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    content: str = Field(min_length=1)

@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         const response = await fetch("/api/me");
         if (response.ok) {
-            backLink.textContent = "返回首頁";
+            backLink.textContent = "首頁";
             backLink.href = "homepage.html";
             ctaButton.textContent = "返回首頁";
             ctaButton.href = "homepage.html";

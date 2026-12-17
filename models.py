@@ -91,3 +91,13 @@ class DirectMessage(Base):
     sender_username = Column(String(50), nullable=False)
     message = Column(String(500), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Announcement(Base):
+    __tablename__ = "announcements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(100), nullable=False)
+    content = Column(Text, nullable=False)
+    author_username = Column(String(50), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

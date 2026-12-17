@@ -131,6 +131,15 @@ body {
     background: rgba(165, 232, 135, 0.12);
 }
 
+.sidebar-link-active {
+    color: #142211;
+    background: var(--color-text);
+}
+
+.sidebar-link-active:hover {
+    background: var(--color-text);
+}
+
 .sidebar-back-link {
     margin-top: 16px;
     border: 1px solid var(--color-border);
