@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -68,3 +70,10 @@ class SuggestionCreate(BaseModel):
 
 class SuggestionStatusUpdate(BaseModel):
     status: str
+
+
+class EventCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    description: str = Field(default="")
+    location: str = Field(default="", max_length=100)
+    event_time: datetime

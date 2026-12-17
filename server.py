@@ -921,6 +921,117 @@ def update_suggestion_status(
     return {"message": "狀態已更新"}
 
 
+@app.get("/api/events")
+def get_events(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    events = db.query(models.Event).order_by(models.Event.event_time.asc()).all()
+
+    event_ids = [event.id for event in events]
+    signups = (
+        db.query(models.EventSignup)
+        .filter(models.EventSignup.event_id.in_(event_ids))
+        .all()
+    )
+    signup_counts: dict[int, int] = {}
+    signed_up_event_ids: set[int] = set()
+    for signup in signups:
+        signup_counts[signup.event_id] = signup_counts.get(signup.event_id, 0) + 1
+        if signup.user_id == current_user.id:
+            signed_up_event_ids.add(signup.event_id)
+
+    return [
+        {
+            "id": event.id,
+            "title": event.title,
+            "description": event.description,
+            "location": event.location,
+            "event_time": event.event_time.isoformat(),
+            "created_by": event.created_by,
+            "signup_count": signup_counts.get(event.id, 0),
+            "signed_up_by_me": event.id in signed_up_event_ids,
+        }
+        for event in events
+    ]
+
+
+@app.post("/api/events")
+def create_event(
+    event: schemas.EventCreate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    title = event.title.strip()
+    if not title:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "標題不能是空的"},
+        )
+
+    new_event = models.Event(
+        title=title,
+        description=event.description.strip(),
+        location=event.location.strip(),
+        event_time=event.event_time,
+        created_by=current_user.username,
+    )
+    db.add(new_event)
+    db.commit()
+    return {"message": "活動已建立"}
+
+
+@app.post("/api/events/{event_id}/signup")
+def toggle_event_signup(
+    event_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if event is None:
+        raise HTTPException(status_code=404, detail="找不到活動")
+
+    existing_signup = (
+        db.query(models.EventSignup)
+        .filter(
+            models.EventSignup.event_id == event_id,
+            models.EventSignup.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if existing_signup is not None:
+        db.delete(existing_signup)
+        db.commit()
+        return {"message": "已取消報名", "signed_up": False}
+
+    db.add(
+        models.EventSignup(
+            event_id=event_id,
+            user_id=current_user.id,
+            username=current_user.username,
+        )
+    )
+    db.commit()
+    return {"message": "已報名", "signed_up": True}
+
+
+@app.delete("/api/events/{event_id}")
+def delete_event(
+    event_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_admin),
+):
+    event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if event is None:
+        raise HTTPException(status_code=404, detail="找不到活動")
+
+    db.query(models.EventSignup).filter(models.EventSignup.event_id == event_id).delete()
+    db.delete(event)
+    db.commit()
+    return {"message": "活動已取消"}
+
+
 @app.get("/map")
 async def proxy_bluemap_root(current_user: models.User = Depends(require_login)):
     return RedirectResponse(url="/map/")
