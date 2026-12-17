@@ -72,6 +72,10 @@ class SuggestionStatusUpdate(BaseModel):
     status: str
 
 
+class ProfileUpdate(BaseModel):
+    bio: str = Field(default="", max_length=255)
+
+
 class EventCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     description: str = Field(default="")

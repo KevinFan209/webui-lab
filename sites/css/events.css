@@ -15,6 +15,10 @@
     background: var(--color-surface);
 }
 
+#event-form[hidden] {
+    display: none;
+}
+
 #event-form p {
     margin: 0;
     color: var(--color-text);

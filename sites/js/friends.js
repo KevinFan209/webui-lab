@@ -31,6 +31,17 @@ async function loadFriends() {
             nameSpan.textContent = friend.username;
             friendItem.append(nameSpan);
 
+            const profileLink = document.createElement("button");
+            profileLink.type = "button";
+            profileLink.className = "friend-profile-link";
+            profileLink.textContent = "👤 檔案";
+            profileLink.title = `查看 ${friend.username} 的檔案`;
+            profileLink.addEventListener("click", function (event) {
+                event.stopPropagation();
+                window.location.href = `profile.html?user=${encodeURIComponent(friend.username)}`;
+            });
+            friendItem.append(profileLink);
+
             const location = locationsByFriend.get(friend.username);
             if (location) {
                 const mapLink = document.createElement("button");

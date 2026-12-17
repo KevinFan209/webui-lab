@@ -1032,6 +1032,36 @@ def delete_event(
     return {"message": "活動已取消"}
 
 
+@app.get("/api/users/{username}/profile")
+def get_user_profile(
+    username: str,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    user = db.query(models.User).filter(models.User.username == username).first()
+    if user is None:
+        raise HTTPException(status_code=404, detail="找不到使用者")
+
+    return {
+        "username": user.username,
+        "minecraft_username": user.minecraft_username,
+        "bio": user.bio or "",
+        "role": user.role,
+        "created_at": user.created_at.isoformat(),
+    }
+
+
+@app.put("/api/me/profile")
+def update_my_profile(
+    profile: schemas.ProfileUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    current_user.bio = profile.bio.strip()
+    db.commit()
+    return {"bio": current_user.bio}
+
+
 @app.get("/map")
 async def proxy_bluemap_root(current_user: models.User = Depends(require_login)):
     return RedirectResponse(url="/map/")

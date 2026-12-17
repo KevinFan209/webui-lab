@@ -1,0 +1,114 @@
+.profile-container {
+    display: grid;
+    gap: 20px;
+    max-width: 43.75rem;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.profile-card {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 32px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+    text-align: center;
+}
+
+.profile-skin {
+    width: 128px;
+    height: 256px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.profile-no-skin-hint {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.profile-username {
+    margin: 8px 0 0;
+    color: var(--color-text);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.profile-role-badge {
+    padding: 2px 12px;
+    border-radius: 999px;
+    color: #142211;
+    background: var(--color-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.profile-joined-at {
+    margin: 4px 0 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+.profile-bio {
+    margin: 12px 0 0;
+    color: var(--color-text);
+    white-space: pre-wrap;
+}
+
+.profile-bio-form {
+    display: grid;
+    gap: 10px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    background: var(--color-surface);
+}
+
+.profile-bio-form[hidden] {
+    display: none;
+}
+
+.profile-bio-form p {
+    margin: 0;
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.profile-bio-form textarea {
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 11px;
+    outline: none;
+    color: var(--color-text);
+    background: rgba(9, 17, 12, 0.48);
+    font: inherit;
+    resize: vertical;
+}
+
+.profile-bio-form textarea:focus {
+    border-color: var(--color-accent);
+}
+
+.profile-bio-form textarea::placeholder {
+    color: var(--color-muted);
+}
+
+.profile-bio-form button {
+    min-height: 48px;
+    border: 0;
+    border-radius: 11px;
+    color: #142211;
+    background: linear-gradient(135deg, #b1f192, var(--color-accent-strong));
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+}
+
+@media (max-width: 680px) {
+    .profile-container {
+        margin: 0;
+    }
+}

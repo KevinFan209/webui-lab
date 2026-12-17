@@ -67,7 +67,8 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    async function prefillMinecraftUsername() {
+    async function loadCurrentUserInfo() {
+        const currentUserLink = document.getElementById("current-user-link");
         try {
             const response = await fetch("/api/me");
             if (!response.ok) {
@@ -77,13 +78,16 @@ document.addEventListener("DOMContentLoaded", function () {
             if (data.minecraft_username) {
                 minecraftUsernameForm.elements.minecraft_username.value = data.minecraft_username;
             }
+            if (currentUserLink) {
+                currentUserLink.textContent = `👤 ${data.username}`;
+            }
         } catch (error) {
-            // 抓不到目前綁定的名稱時，欄位留空即可，不影響其他功能。
+            // 抓不到目前使用者資訊時，欄位留空、連結文字留空即可，不影響其他功能。
         }
     }
 
     loadServerStatus();
-    prefillMinecraftUsername();
+    loadCurrentUserInfo();
 
     whitelistForm.addEventListener("submit", async function (event) {
         event.preventDefault();

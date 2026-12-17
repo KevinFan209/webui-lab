@@ -14,6 +14,7 @@ class User(Base):
     is_online = Column(Integer, default=0)
     last_active = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     minecraft_username = Column(String(16), nullable=True)
+    bio = Column(String(255), nullable=True)
 
 
 class ChatMessage(Base):
