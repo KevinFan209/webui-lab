@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <script src="js/auth-guard.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建築作品展示</title>
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/builds.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1 class="site-header-title">建築作品展示</h1>
+        <button id="logout-btn">登出</button>
+    </header>
+    <div class="page-layout">
+        <aside class="sidebar">
+            <a href="trade.html" class="sidebar-link">交易看板</a><br>
+            <a href="announcements.html" class="sidebar-link">公告欄</a><br>
+            <a href="suggestions.html" class="sidebar-link">意見箱</a><br>
+            <a href="events.html" class="sidebar-link">活動行事曆</a><br>
+            <a href="builds.html" class="sidebar-link">建築作品展示</a><br>
+            <a href="whitelist-review.html" class="sidebar-link" id="whitelist-review-link">白名單審核</a><br>
+            <a href="map.html" class="sidebar-link">世界地圖</a><br>
+            <a href="homepage.html" class="sidebar-link sidebar-back-link">首頁</a>
+        </aside>
+        <main class="builds-container">
+            <form id="build-form" enctype="multipart/form-data">
+                <p>分享你的建築作品</p>
+                <input type="text" name="title" placeholder="作品標題" required maxlength="100"><br>
+                <textarea name="description" placeholder="作品說明（選填）" rows="3"></textarea><br>
+                <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" required><br>
+                <button type="submit">上傳</button>
+            </form>
+            <ul id="build-list" class="builds-grid"></ul>
+        </main>
+    </div>
+    <script src="js/logout.js"></script>
+    <script src="js/sidebar-admin.js"></script>
+    <script src="js/sidebar-active.js"></script>
+    <script src="js/builds.js"></script>
+</body>
+</html>

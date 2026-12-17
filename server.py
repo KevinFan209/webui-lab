@@ -2,11 +2,12 @@ import json
 import os
 import re
 import secrets
+import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
 import httpx
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Request
+from fastapi import Cookie, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import HTTPException as FastAPIHTTPException, RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -25,10 +26,16 @@ BLUEMAP_BASE_URL = "http://192.168.0.109:8100"
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7  # 7 天
 
+BUILDS_UPLOAD_DIR = os.path.join("data", "uploads", "builds")
+ALLOWED_BUILD_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+MAX_BUILD_IMAGE_BYTES = 5 * 1024 * 1024  # 5MB
+os.makedirs(BUILDS_UPLOAD_DIR, exist_ok=True)
+
 app = FastAPI(
     docs_url="/api/docs",
     root_path=os.getenv("ROOT_PATH", "")
 )
+app.mount("/uploads", StaticFiles(directory=os.path.join("data", "uploads")), name="uploads")
 
 
 @app.exception_handler(FastAPIHTTPException)
@@ -1060,6 +1067,144 @@ def update_my_profile(
     current_user.bio = profile.bio.strip()
     db.commit()
     return {"bio": current_user.bio}
+
+
+@app.get("/api/builds")
+def get_builds(
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    builds = (
+        db.query(models.Build)
+        .order_by(models.Build.created_at.desc(), models.Build.id.desc())
+        .limit(100)
+        .all()
+    )
+
+    build_ids = [build.id for build in builds]
+    likes = (
+        db.query(models.BuildLike)
+        .filter(models.BuildLike.build_id.in_(build_ids))
+        .all()
+    )
+    like_counts: dict[int, int] = {}
+    liked_build_ids: set[int] = set()
+    for like in likes:
+        like_counts[like.build_id] = like_counts.get(like.build_id, 0) + 1
+        if like.user_id == current_user.id:
+            liked_build_ids.add(like.build_id)
+
+    return [
+        {
+            "id": build.id,
+            "username": build.username,
+            "title": build.title,
+            "description": build.description,
+            "image_path": build.image_path,
+            "created_at": build.created_at.isoformat(),
+            "like_count": like_counts.get(build.id, 0),
+            "liked_by_me": build.id in liked_build_ids,
+            "can_delete": current_user.role == "admin" or current_user.username == build.username,
+        }
+        for build in builds
+    ]
+
+
+@app.post("/api/builds")
+async def create_build(
+    title: str = Form(..., max_length=100),
+    description: str = Form(default=""),
+    image: UploadFile = File(...),
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    title = title.strip()
+    if not title:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "標題不能是空的"},
+        )
+
+    extension = os.path.splitext(image.filename or "")[1].lower()
+    if extension not in ALLOWED_BUILD_IMAGE_EXTENSIONS:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "圖片格式只能是 jpg、jpeg、png、webp 或 gif"},
+        )
+
+    image_bytes = await image.read()
+    if len(image_bytes) > MAX_BUILD_IMAGE_BYTES:
+        return JSONResponse(
+            status_code=400,
+            content={"error": "圖片大小不能超過 5MB"},
+        )
+
+    stored_filename = f"{uuid.uuid4().hex}{extension}"
+    stored_path = os.path.join(BUILDS_UPLOAD_DIR, stored_filename)
+    with open(stored_path, "wb") as stored_file:
+        stored_file.write(image_bytes)
+
+    new_build = models.Build(
+        username=current_user.username,
+        title=title,
+        description=description.strip(),
+        image_path=f"/uploads/builds/{stored_filename}",
+    )
+    db.add(new_build)
+    db.commit()
+    return {"message": "作品已上傳"}
+
+
+@app.post("/api/builds/{build_id}/like")
+def toggle_build_like(
+    build_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    build = db.query(models.Build).filter(models.Build.id == build_id).first()
+    if build is None:
+        raise HTTPException(status_code=404, detail="找不到作品")
+
+    existing_like = (
+        db.query(models.BuildLike)
+        .filter(
+            models.BuildLike.build_id == build_id,
+            models.BuildLike.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if existing_like is not None:
+        db.delete(existing_like)
+        db.commit()
+        return {"message": "已取消按讚", "liked": False}
+
+    db.add(models.BuildLike(build_id=build_id, user_id=current_user.id))
+    db.commit()
+    return {"message": "已按讚", "liked": True}
+
+
+@app.delete("/api/builds/{build_id}")
+def delete_build(
+    build_id: int,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(require_login),
+):
+    build = db.query(models.Build).filter(models.Build.id == build_id).first()
+    if build is None:
+        raise HTTPException(status_code=404, detail="找不到作品")
+
+    if current_user.role != "admin" and current_user.username != build.username:
+        raise HTTPException(status_code=403, detail="沒有權限刪除這個作品")
+
+    full_path = os.path.join(BUILDS_UPLOAD_DIR, os.path.basename(build.image_path))
+    if os.path.exists(full_path):
+        os.remove(full_path)
+
+    db.query(models.BuildLike).filter(models.BuildLike.build_id == build_id).delete()
+    db.delete(build)
+    db.commit()
+    return {"message": "作品已刪除"}
 
 
 @app.get("/map")
