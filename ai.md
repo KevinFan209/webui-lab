@@ -5,11 +5,11 @@
 
 ## W01
 
-_待填：本週向 AI 提出的重要問題與反思。_
+這週是環境安裝與 Git/GitHub 初始化，當時沒有把跟 AI 的互動另外整理成「問題 → 建議 → 驗證 → 決定」的格式記錄下來，只留下 `lesson_file/web02.md` 裡「心得」區塊的簡短摘要：用 AI 協助建立最基礎的 repo（`index.html`/`README.md`/`.gitignore`）並協助下 `commit`/`push` 指令，不需要自己強記 Git 語法。
 
 ## W02
 
-_待填_
+這週是語意化 HTML 標籤練習與第一次拆分 CSS/JS 檔案，同樣沒有留下逐題的問答紀錄。`lesson_file/web02.md` 裡留了一個刻意設計的開放式思考題（「為什麼不應該整個網站全部用 `<div>`？」），當時是直接讓自己對照語意化標籤的對照表（`<aside>`/`<main>`/`<header>`/`<section>` 等）思考，沒有另外記錄問了 AI 什麼、AI 答了什麼。
 
 ## W03
 
@@ -47,7 +47,7 @@ _待填_
 
 ## W05
 
-_待填：這週登入/註冊頁面的 CSS 是用 Copilot 設計的，向它下了什麼指令、它給了什麼建議、怎麼驗證/取捨，由你自己填寫。_
+這週登入/註冊頁面的 CSS 是用 Copilot 設計的，但沒有下很具體的技術指令，單純請它「幫忙設計一個精美的登入/註冊頁面 CSS」。Copilot 也沒有另外說明設計理由或提供選擇性建議，就是直接產出一份排版好的 CSS（`:root` 色彩變數、Grid 雙欄排版、`:focus` 狀態等，細節見 `web.md` W05）。看過實際畫面效果覺得可以，就直接採用，沒有再進一步要求調整或追問設計考量。
 
 ## W09
 
@@ -65,7 +65,7 @@ _待填：這週登入/註冊頁面的 CSS 是用 Copilot 設計的，向它下�
   | 擋掉預設送出行為 | 在 `index.js` 的 `window.onload` 裡寫 `event.preventDefault()` | ❌ 錯誤：`window.onload` 跟表單的 `submit` 事件是不同時機，`event.preventDefault()` 必須寫在 `submit` 事件監聽器的 callback 裡才有意義，`window.onload` 裡沒有 submit 的 `event` 物件可用 |
   | 失敗情境 | 分「帳號密碼錯誤」跟「使用者名稱重複」分別 alert | ⚠️ 部分錯誤：「帳號密碼錯誤」是**登入**才會有的情境，**註冊**是第一次建立帳號，資料庫裡本來就沒有這筆資料，邏輯上不會有「帳號密碼錯誤」；註冊真正該檢查的失敗情境應該是使用者名稱重複、密碼格式/長度不符等 |
 
-  **狀態**：這輪問答尚未結束，`preventDefault()` 放置位置與失敗情境分類這兩點答錯，還在等我重新回答後才會定案，再送進 Copilot。
+  **狀態**：這輪問答當時沒有走到「重新回答後定案」就結束了——從 W10 開始，因為時間壓力，整個協作流程改成下方 W10-W12 記錄的「Claude 寫 Copilot 指令 → 我執行 → Claude 讀 diff 驗證」，不再逐題小考，所以這輪關於 `register-form` 的問答就停在這裡，沒有補完整的「我重新回答 → 送進 Copilot」後續紀錄。
 
 ## W10-W12
 
@@ -75,4 +75,13 @@ _待填：這週登入/註冊頁面的 CSS 是用 Copilot 設計的，向它下�
 
 **新流程（2026-12-16 起）**：因為時間所剩不多，這幾週改成 Claude 直接改程式碼（不再透過 Copilot），每做完一步就 commit + push，並在 `lesson_file/changeLog.md` 記錄這一步具體改了什麼。這裡只記錄我針對 changeLog 裡的某一步提出的問題，以及 Claude 的回答，精簡記錄，不是逐題小考。
 
-_待填：之後針對 changeLog.md 任何一步提出的問題會記錄在這裡。_
+**2026-12-18 問答紀錄**（這幾題是理解性問答，不是「要不要採納建議」的決策，所以沒有「建議/驗證/決定」三段，改記「問題 → Claude 的說明 → 釐清後的結論」）：
+
+- **問題**：目前有使用到的外部服務有哪些，也就是有另外安裝函式庫的部分（這樣理解應該沒錯吧）？
+  **Claude 的說明**：「安裝的函式庫」跟「外部服務」不完全是同一件事。`requirements.txt` 的 9 個套件裡，只有 `mcstatus`（查 Minecraft 伺服器狀態）、`httpx`（後端代理轉發 BlueMap）這兩個是為了連外部服務才裝；其他 7 個（`fastapi`/`uvicorn`/`sqlalchemy`/`pymysql`/`passlib[bcrypt]`/`email-validator`/`python-multipart`）是跟外部服務無關的後端基礎建設。另外還有 3 個外部服務（`crafatar.com` 線上玩家頭像、`minotar.net` 玩家檔案頁皮膚立繪、`cdn.jsdelivr.net` 交易看板物品圖示）是**前端瀏覽器直接發請求**去抓的，完全不需要裝任何 Python 套件。
+  **釐清後的結論**：外部服務一共 5 個（playit.gg tunnel 上的 Minecraft 伺服器、Mac mini 上的 BlueMap、crafatar、minotar、jsdelivr），其中 2 個靠後端裝函式庫去連，3 個是前端直接打 URL，兩者不是 1:1 對應關係。
+
+- **問題**：`server.py` 裡 `/api/me` 相關的路由，是不是在確認目前登入的帳號真的是本人？
+  **Claude 的說明**：精確來說，「確認是不是本人」是 `require_login`（讀 `session_token` cookie → 查 `UserSession` 表 → 查出真正的 `User`）這個共用機制在做，幾乎掛在每一支需要登入的路由上；`/api/me` 本身沒有驗證邏輯，它只是把 `require_login` 驗證完的結果（`username`/`role`/`minecraft_username`）包成 JSON 回傳，用途是讓前端 JS 知道「我是誰」——因為 session cookie 是 `httponly`，前端沒辦法直接讀 cookie 內容。
+  **使用者確認理解**：所以簡單來說就是告訴前端這個帳號的資訊，用來決定該顯示哪些內容（例如是不是要顯示 admin 專用的按鈕、首頁要不要顯示「歡迎，OOO」）。
+  **Claude 補充**：確認無誤，並額外強調一點——前端根據 `/api/me` 決定顯示什麼，只是體驗上的方便，不是安全防線；就算有人繞過前端直接打 API，後端每支路由自己掛的 `require_login`/`require_admin` 還是會重新驗證一次，不夠格一樣會被擋（401/403）。
